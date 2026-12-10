@@ -25,9 +25,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      # Vite 8 supports ^20.19.0 || >=22.12.0 — verify the oldest and current LTS.
+      # Node 20 is EOL; vitest 5 / jsdom 31 need ^22.22.2 || ^24.15.0 — verify both LTS lines.
       matrix:
-        node: [20, 22]
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   other page, instead of silently redirecting to Home.
 
 ### Changed
+- **Breaking:** Node 20 (end-of-life) is no longer supported. `engines` now requires
+  `^22.22.2 || ^24.15.0 || >=26.0.0`, and CI tests Node 22 and 24. The vitest 5 /
+  jsdom 31 toolchain cannot run on Node 20.
 - Shared page-introduction and eyebrow styling across all five pages.
 - Centralized asset discovery and URL resolution for portraits, CVs, project images,
   company logos, and research resources, including deployment sub-paths.
