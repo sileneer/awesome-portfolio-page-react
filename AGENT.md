@@ -43,9 +43,10 @@ step — edit here and every agent picks it up.
   sessions often have an agent identity in `git config` (e.g. `Claude
   <noreply@anthropic.com>`), so always pass the maintainer's identity
   explicitly on every history-writing command (`commit`, `rebase`,
-  `cherry-pick`, `merge`), e.g. `git -c user.name=zihao
-  -c user.email=31238371+sileneer@users.noreply.github.com commit ...`. This
-  is the public GitHub noreply address already on the repo's commits. Check
+  `cherry-pick`, `merge`): `git -c user.name=<name> -c user.email=<email>
+  commit ...`. Take both from the maintainer's own commits (`git log
+  --format='%an <%ae>' --author=noreply.github.com`) — it is their public
+  GitHub noreply address. Do not write it into this file. Check
   `git log --format='%an <%ae> | %cn <%ce>'` before pushing.
 - **Never add AI attribution.** No `Co-Authored-By: Claude ...` trailer, no
   "🤖 Generated with Claude Code" line, no session link, no equivalent for
@@ -57,26 +58,53 @@ step — edit here and every agent picks it up.
 
 - Day-to-day work on `dev`; `master` is the release branch (PR target).
 - **Never push to `master` directly** — not commits, not merges, not release
-  prep. The only way content reaches `master` is a `dev` → `master` PR
-  (raise it, let the user merge it, or merge the PR via `gh pr merge` when the
-  user asks for the merge). Dependabot's auto-merges to `master` are GitHub
-  automation, not agent pushes.
-- The repo **disallows merge commits** — GitHub only offers squash (and
-  rebase) merge strategies. Feature PRs and release PRs therefore land as
-  single squash commits; `dev`'s history does not appear on `master`.
-- Releases: bump `package.json` version + `CHANGELOG.md` + README together,
-  tagged `vX.Y.Z` (latest tag: v2.3.0; design-system and Research work sits
-  under `[Unreleased]` in `CHANGELOG.md`).
-- **After a dev→master squash merge, `dev` still holds the pre-squash
-  commits.** Master gets a single squash commit, so the two branches diverge
-  and the next `dev → master` PR is reported as CONFLICTING even though the
-  file contents are identical. Before raising a PR, rebase `dev` onto
-  `origin/master` so only the new work is replayed:
-  `git rebase --onto origin/master <last-pre-squash-commit> dev`, then
-  `git push --force-with-lease origin dev`. Check the trees first
-  (`git rev-parse <commit>^{tree}` on both sides) — they should match, and if
-  they do, nothing is lost by the rebase. This is the same
-  "recreate dev from origin/master" step the #61 merge used.
+  prep. Content reaches `master` only through PRs. An agent may merge a
+  `dev` → `master` PR (squash, via the API) only when the user has given
+  permission for that merge, and only once CI is green; otherwise raise it and
+  let the user merge. Dependabot PRs are GitHub automation, not agent pushes.
+- **Squash-merge into `master`.** Feature PRs and release PRs land as single
+  squash commits, so `dev`'s history does not appear on `master`. (The repo
+  settings also allow merge commits; don't use them.)
+- **PR titles into `master` must be conventional commits**
+  (`feat: …`, `fix(scope): …`, `feat!: …` for breaking changes; types: feat,
+  fix, perf, refactor, build, revert, docs, chore, ci, test, style). The
+  squash commit takes the PR title and the release tooling reads it; the
+  `PR title` workflow fails any other title.
+
+### Releases (automated — `.github/workflows/release-pr.yml`)
+
+- Every merge to `master` opens or refreshes a **release PR**
+  (`chore(release): vX.Y.Z`, branch `release/next`). Merging that PR *is* the
+  release: `release.yml` tags the merge commit `vX.Y.Z`, publishes a GitHub
+  Release with the built site zipped, and the demo redeploys. Nothing else is
+  done by hand — no manual version bumps, tags or changelog moves.
+- **Version** comes from the conventional commits since the last `v*` tag
+  (`scripts/release.mjs`): breaking (`!` / `BREAKING CHANGE:`) → major,
+  `feat` → minor, fix/perf/refactor/build/revert → patch; docs, chore, ci,
+  test and style never release on their own. Squash commits with a
+  non-conventional title fall back to the `* type: …` list in their body.
+- **Changelog**: keep writing user-facing entries under `[Unreleased]` in
+  `CHANGELOG.md` on `dev` as before. The release PR moves them under the new
+  version, appends entries generated from the commits (after a
+  `<!-- generated from commits -->` marker), and — when the repo has an
+  `ANTHROPIC_API_KEY` secret — `scripts/polish-changelog.mjs` has Claude drop
+  generated entries the hand-written ones already cover and rewrite the rest.
+  Without the secret the draft is kept as is.
+- The release PR is **regenerated on every merge to `master`**, so never edit
+  `release/next` directly — fix wording in `[Unreleased]` on `dev` instead.
+- Only the template repository releases: the workflow checks the repo's
+  `is_template` flag, so portfolios made from the template and forks skip it.
+- Release commits are authored by the repository owner (their GitHub
+  noreply identity), never a bot or AI identity.
+- **Sync `dev` after every merge into `master`** (a feature squash *or* a
+  release PR). `master` gets a single squash commit, so `dev` still holds the
+  pre-squash commits and lacks the release commit; the next `dev → master` PR
+  would show as CONFLICTING. If `dev` has no new work, recreate it:
+  `git checkout -B dev origin/master` then
+  `git push --force-with-lease origin dev`. If it has new work, replay only
+  that: `git rebase --onto origin/master <last-pre-squash-commit> dev`. Check
+  the trees first (`git rev-parse <commit>^{tree}` on both sides) — if they
+  match, nothing is lost.
 
 ## 3. Stack & tooling
 
