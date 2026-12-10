@@ -1,7 +1,7 @@
 import React, { useEffect, useContext, useMemo, Suspense, lazy } from 'react';
 import { ThemeProvider } from '@mui/material/styles';
 import { CssBaseline, Box, CircularProgress, Fab, Zoom, useScrollTrigger } from '@mui/material';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ChevronUp } from 'lucide';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
 import Navigation from './components/Navigation';
@@ -24,6 +24,8 @@ const ResumePage = lazy(() => import('./components/pages/ResumePage'));
 const ProjectsPage = lazy(() => import('./components/pages/ProjectsPage'));
 const ResearchPage = lazy(() => import('./components/pages/ResearchPage'));
 const ContactPage = lazy(() => import('./components/pages/ContactPage'));
+// Not addressable from navigation.json — it is the catch-all route.
+const NotFoundPage = lazy(() => import('./components/pages/NotFoundPage'));
 
 // Registry of page components addressable from navigation.json.
 // Add new pages here: import lazily above, then register the same name used
@@ -68,7 +70,14 @@ const AnimatedRoutes = ({ data }) => {
             />
           );
         })}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route
+          path="*"
+          element={
+            <RouteWrapper title={pageTitle({ path: '*', name: 'Page not found' }, data.personalInfo)}>
+              <NotFoundPage data={data} />
+            </RouteWrapper>
+          }
+        />
       </Routes>
     </AnimatePresence>
   );

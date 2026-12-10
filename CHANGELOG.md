@@ -18,8 +18,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shared UI primitives in `src/components/ui/`: `Label`, `IconTile`, `EmptyState`,
   `InPageNav` (with scrollspy), `StatBand`, `AvailabilityDot`, `FilterBar` and
   `FilterSelect`.
+- A 404 page for unknown URLs. It names the missing path and links to Home and every
+  other page, instead of silently redirecting to Home.
 
 ### Changed
+- **Breaking:** Node 20 (end-of-life) is no longer supported. `engines` now requires
+  `^22.22.2 || ^24.15.0 || >=26.0.0`, and CI tests Node 22 and 24. The vitest 5 /
+  jsdom 31 toolchain cannot run on Node 20.
+- Upgraded to framer-motion 15, morphicons 2, MUI 9.6, React 19.3, vitest 5, jsdom 31
+  and @testing-library/jest-dom 8.
 - Shared page-introduction and eyebrow styling across all five pages.
 - Centralized asset discovery and URL resolution for portraits, CVs, project images,
   company logos, and research resources, including deployment sub-paths.
@@ -28,6 +35,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   across all pages.
 - The bottom safe area for the fixed navigation dock is now defined in one place,
   and the vestigial 96px top padding on interior pages is gone.
+- AI agent instructions (`AGENT.md`, with `CLAUDE.md` importing it) are now part of
+  the repository instead of gitignored, so contributors' agents share the same
+  project conventions. `.gitignore` also covers `*.local` and `.superpowers/`.
+- README project structure and theming guide point at `src/theme/` instead of
+  `App.jsx`.
+- `package.json` declares `"type": "module"` and the Vite config imports its plugin
+  with an explicit `.js` extension, which removes the config-loader warnings printed
+  on every build and test run.
 
 ### Fixed
 - Direct page links in the GitHub Pages demo preserve the repository sub-path.

@@ -1,4 +1,4 @@
-import { buildMeta, applyMeta } from './vite-plugin-portfolio-meta';
+import { buildMeta, applyMeta } from './vite-plugin-portfolio-meta.js';
 
 const info = {
   name: 'Ada Lovelace',

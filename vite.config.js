@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import portfolioMeta from './vite-plugin-portfolio-meta';
+import portfolioMeta from './vite-plugin-portfolio-meta.js';
 
 export default defineConfig({
   // Deployments on a sub-path (e.g. a template demo on GitHub Pages) set
