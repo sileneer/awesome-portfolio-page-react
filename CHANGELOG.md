@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shared UI primitives in `src/components/ui/`: `Label`, `IconTile`, `EmptyState`,
   `InPageNav` (with scrollspy), `StatBand`, `AvailabilityDot`, `FilterBar` and
   `FilterSelect`.
+- A 404 page for unknown URLs. It names the missing path and links to Home and every
+  other page, instead of silently redirecting to Home.
 
 ### Changed
 - Shared page-introduction and eyebrow styling across all five pages.
@@ -28,6 +30,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   across all pages.
 - The bottom safe area for the fixed navigation dock is now defined in one place,
   and the vestigial 96px top padding on interior pages is gone.
+- AI agent instructions (`AGENT.md`, with `CLAUDE.md` importing it) are now part of
+  the repository instead of gitignored, so contributors' agents share the same
+  project conventions. `.gitignore` also covers `*.local` and `.superpowers/`.
+- README project structure and theming guide point at `src/theme/` instead of
+  `App.jsx`.
+- `package.json` declares `"type": "module"` and the Vite config imports its plugin
+  with an explicit `.js` extension, which removes the config-loader warnings printed
+  on every build and test run.
 
 ### Fixed
 - Direct page links in the GitHub Pages demo preserve the repository sub-path.

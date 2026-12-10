@@ -2,9 +2,8 @@
  * Theme — the single source of truth for the app's look.
  *
  * Colours, radii, type sizes and motion live here and in `./tokens`.
- * Pages must not hard-code these values: see
- * `plans/ui-audit/UI-CONSISTENCY-AUDIT.md` for the catalogue of
- * inconsistencies that came from doing so.
+ * Pages must not hard-code these values: doing so is what produced the
+ * inconsistencies fixed by the UI consistency refactor (PR #64).
  */
 
 import { createTheme, alpha } from '@mui/material/styles';

@@ -3,8 +3,8 @@
  *
  * Every page reads its colours, radii, type sizes and motion from here
  * instead of hard-coding values. Adding a raw px number to a page is what
- * caused the inconsistencies catalogued in
- * `plans/ui-audit/UI-CONSISTENCY-AUDIT.md`; keep the scale here instead.
+ * caused the inconsistencies fixed by the UI consistency refactor (PR #64);
+ * keep the scale here instead.
  *
  * Radii are **strings** on purpose: in `sx`, a numeric `borderRadius` is
  * multiplied by `theme.shape.borderRadius` (4 in MUI v9), so `borderRadius: 16`

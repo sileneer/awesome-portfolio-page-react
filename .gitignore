@@ -17,6 +17,7 @@
 .env.development.local
 .env.test.local
 .env.production.local
+*.local
 
 npm-debug.log*
 yarn-debug.log*
@@ -29,10 +30,9 @@ yarn-error.log*
 .vscode/
 .claude/
 
-# AI agent files (per-user, do not commit to the template)
-CLAUDE.md
+# AI agent files (per-user, do not commit to the template).
+# AGENT.md and CLAUDE.md are the shared project rules and ARE committed.
 AGENTS.md
-AGENT.md
 GEMINI.md
 QWEN.md
 WARP.md
@@ -57,6 +57,7 @@ WARP.md
 
 # AI agent memory / skill state
 .remember/
+.superpowers/
 
 # Scratch / planning files (kept out of the public repo)
 plans/

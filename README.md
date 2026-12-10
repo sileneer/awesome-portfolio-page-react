@@ -103,12 +103,14 @@ src/
 │   ├── SectionHeading.jsx    # Shared icon + gradient section heading
 │   ├── StatItem.jsx          # Shared at-a-glance stat figure
 │   ├── ErrorBoundary.jsx     # Friendly fallback for boot/render errors
+│   ├── ui/                   # Design-system primitives (Label, EmptyState, InPageNav, StatBand…)
 │   └── pages/
 │       ├── HomePage.jsx      # Landing page with hero and stat cards
 │       ├── ResumePage.jsx    # Résumé sections, timeline, and section nav
 │       ├── ProjectsPage.jsx  # Projects grid with filter + detail dialog
 │       ├── ResearchPage.jsx  # Publications, featured work, and research projects
-│       └── ContactPage.jsx   # Stat strip + contact methods + socials
+│       ├── ContactPage.jsx   # Stat strip + contact methods + socials
+│       └── NotFoundPage.jsx  # 404 page for unknown URLs, linking to every page
 ├── context/
 │   └── ThemeContext.jsx      # Light / dark / system theme state
 ├── data/
@@ -122,7 +124,11 @@ src/
 ├── utils/
 │   ├── assets.js             # Central asset discovery and deployment-aware URLs
 │   └── experience.js         # Derives years of experience from date strings
-├── App.jsx                   # Main app component, theme, and data validation
+├── theme/
+│   ├── index.js              # MUI theme (palette, typography, component overrides)
+│   ├── tokens.js             # Design tokens: radii, type, motion, touch targets
+│   └── variants.js           # Shared sx styles: card surface, hover, CTA gradient
+├── App.jsx                   # Main app component, routing, and data validation
 └── index.jsx                 # Entry point (wraps the app in an error boundary)
 ```
 
@@ -163,6 +169,10 @@ src/
 - **Two-column contact card**: on the left, "Reach me directly" lists email, alternate email, and phone as rows — each with a copy-to-clipboard button and a `mailto:`/`tel:` link — with a prominent `Email me` CTA below
 - On the right, "Find me online" lists each configured social link (LinkedIn, GitHub, website, Twitter, Facebook)
 - Each contact method and social link is shown only when its value is set
+
+### Not Found Page
+- Any URL that does not match a page in `navigation.json` shows a 404 page instead of silently redirecting to Home
+- It names the missing path and links back to Home and to every other page in the navigation
 - Professional contact message above the card
 - Configurable response time string in `contact.json` (`responseTime`)
 
@@ -249,8 +259,9 @@ Add additional contact options:
 All page media use the central resolver in `src/utils/assets.js`. See the [resource guide](docs/PORTFOLIO_DATA_STRUCTURE.md#centralized-images-and-documents) for path rules and deployment behavior.
 
 ### Styling & Theming
-The application uses Material-UI theming configured in `src/App.jsx`:
-- **Theme Configuration**: Modify the `getDesignTokens()` function in `App.jsx`
+The application uses Material-UI theming configured in `src/theme/`:
+- **Theme Configuration**: Modify the `getDesignTokens()` function in `src/theme/index.js`
+- **Design Tokens**: Adjust radii, type sizes, motion and touch targets in `src/theme/tokens.js`
 - **Color Palette**: Change primary, secondary, and background colors
 - **Typography**: Adjust font families, sizes, and weights
 - **Component Overrides**: Customize Material-UI component styles
@@ -265,6 +276,11 @@ For detailed theme customization, see the Material-UI documentation: https://mui
 3. Commit your changes (`git commit -m 'Add some amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
+
+If you work with an AI coding agent, point it at [`AGENT.md`](AGENT.md): it
+holds the project's conventions (design tokens, MUI v9 pitfalls, git flow).
+Claude Code loads it automatically through [`CLAUDE.md`](CLAUDE.md). If you
+created your own portfolio from this template, you can delete both files.
 
 ## 📝 License
 
