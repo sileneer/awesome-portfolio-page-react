@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-10
+
 ### Added
 - Automated releases: every merge to `master` opens or updates a release PR with
   the version bump (from conventional commits) and the changelog, drafted from the
@@ -14,43 +16,63 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   publishes it with the built site. PR titles into `master` are checked for
   conventional-commit format.
 - Research and publications page with featured work, year groups, explicit statuses,
-  abstracts, citation copying, resource links, research projects, and optional Home preview.
-- Optional company logos on experience entries, with a fallback for failed images.
+  abstracts, citation copying, resource links, research projects, and an optional
+  Home preview (#61).
+- Optional company logos on experience entries, with a fallback for failed images (#61).
 - Design-system layer: `src/theme/tokens.js` (radii, type, motion, touch targets,
   button heights, icon sizes, page spacing), `src/theme/variants.js` (shared card,
   hover, CTA-gradient and focus-ring styles) and `src/theme/index.js` (the theme body,
-  moved out of `App.jsx`).
+  moved out of `App.jsx`) (#64).
 - Shared UI primitives in `src/components/ui/`: `Label`, `IconTile`, `EmptyState`,
   `InPageNav` (with scrollspy), `StatBand`, `AvailabilityDot`, `FilterBar` and
-  `FilterSelect`.
+  `FilterSelect` (#64).
 - A 404 page for unknown URLs. It names the missing path and links to Home and every
-  other page, instead of silently redirecting to Home.
+  other page, instead of silently redirecting to Home (#87).
+- `npm run deploy` publishes the site to GitHub Pages, with documentation on how to
+  use it (#40).
+- The browser tab title updates to match the current page on navigation (#40).
+- SEO and social-sharing meta tags are generated at build time from your portfolio
+  JSON (#40).
+- Public assets are bundled with hashed filenames, with a fallback that resolves
+  custom paths against the deployment base (#49, #50).
+- Optional schema fields for richer CV data.
 
 ### Changed
 - **Breaking:** Node 20 (end-of-life) is no longer supported. `engines` now requires
   `^22.22.2 || ^24.15.0 || >=26.0.0`, and CI tests Node 22 and 24. The vitest 5 /
-  jsdom 31 toolchain cannot run on Node 20.
-- Upgraded to framer-motion 15, morphicons 2, MUI 9.6, React 19.3, vitest 5, jsdom 31
-  and @testing-library/jest-dom 8.
-- Shared page-introduction and eyebrow styling across all five pages.
+  jsdom 31 toolchain cannot run on Node 20 (#87).
+- Shared page-introduction and eyebrow styling across all five pages (#61).
 - Centralized asset discovery and URL resolution for portraits, CVs, project images,
   company logos, and research resources, including deployment sub-paths.
 - Unified the page-title, section-title, icon, button, overline, empty-state,
   in-page-navigation, stat-band, card-surface, hover-lift and focus-ring scales
-  across all pages.
+  across all pages (#64).
 - The bottom safe area for the fixed navigation dock is now defined in one place,
   and the vestigial 96px top padding on interior pages is gone.
-- Contributor agent instructions (`AGENT.md`) are now part of
-  the repository instead of gitignored, so contributors' agents share the same
-  project conventions. `.gitignore` also covers `*.local` and `.superpowers/`.
+- Contributor agent instructions (`AGENT.md`) are now part of the repository instead
+  of gitignored, so contributors' agents share the same project conventions (#87).
+  `.gitignore` also covers `*.local` and `.superpowers/`.
 - README project structure and theming guide point at `src/theme/` instead of
   `App.jsx`.
 - `package.json` declares `"type": "module"` and the Vite config imports its plugin
   with an explicit `.js` extension, which removes the config-loader warnings printed
   on every build and test run.
+- The template's profile photo is re-encoded as an 800px JPEG, cutting it from
+  637 KB to 43 KB (#40).
+- `npm run lint` now reports unused component imports; only legacy `import React`
+  lines remain exempt from `no-unused-vars` (#40).
+- Updated dependencies: framer-motion 15, morphicons 2, MUI 9.6, React 19.3,
+  vitest 5, jsdom 31 and @testing-library/jest-dom 8, plus the npm-and-yarn group
+  upgrade (#87) and `browserslist` 4.28.5 → 4.29.6, `brace-expansion` 5.0.7 → 5.1.4,
+  `source-map-js` 1.2.1 → 1.3.0, `undici` 7.29.0 → 7.30.5,
+  `baseline-browser-mapping` 2.10.42 → 2.11.41, `zod` 4.4.3 → 4.6.7,
+  `vite` 8.2.2 → 8.4.2, `minimatch` 10.2.5 → 10.2.6, `cross-spawn` 7.0.6 → 7.1.2
+  (#73, #75, #76, #77, #78, #79, #80, #81, #82, #83, #84, #85).
 
 ### Fixed
-- Direct page links in the GitHub Pages demo preserve the repository sub-path.
+- Direct page links in the GitHub Pages demo preserve the repository sub-path (#61).
+- The template's demo photo and website link resolve correctly when the site is
+  deployed under a sub-path.
 - Home portrait glow no longer causes horizontal overflow at narrow widths.
 - Header statistics wrap correctly with the installed MUI layout API.
 - Secondary text now renders at the intended muted contrast. MUI v9 matches only
