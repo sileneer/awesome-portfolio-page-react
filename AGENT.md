@@ -188,11 +188,19 @@ Shared components: `SectionHeading`, `PageIntro` / `PageEyebrow`, `AppIcon`
 **Primitives** live in `src/components/ui/` — use these instead of
 hand-rolling:
 
-- `Container` (page width and gutters), `Panel` (the one plain surface for
-  long content), `Pill` / `PillList` (the one tag treatment), `Label` (the one
+- `Container` (page width and gutters), `FrameRule` (a hairline across the
+  page frame, with ring markers at the frame lines; the footer uses it),
+  `Panel` (the one plain surface for long content: a hairline border and a
+  1 px shadow, never a large drop shadow), `Pill` / `PillList` (the one tag treatment), `Label` (the one
   mono overline), `EmptyState`, `AvailabilityDot`, `FilterSelect` (native
   select), `GlassStats` (stat cards: `GlassCard`s over a colour ribbon) and
   `InPageNav` (scrollspy nav as a vertical `GlassButtonGroup` of links).
+  `GlassStats` is two-up on phones (a lone last card spans both columns);
+  every stat carries an icon.
+
+**Page frame**: `Wallpaper` also draws two fixed hairlines a little outside
+the content column (`w-[min(100%-2.5rem,82rem)]`, `lg` and up), after the
+library's own site. Rules that span the frame use the same width.
 
 **Theme tokens** live in `src/index.css`: `--bg`, `--fg`, `--muted`, `--line`,
 `--surface`, `--surface-strong`, `--link` (light in `:root`, dark in `.dark`),
@@ -217,7 +225,15 @@ per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
 - **Glass is for controls and small widgets over colour; panels are plain.**
   Long content (timeline entries, publications, forms) sits in `Panel`. Use
   `GlassCard` only for a small widget over colour (stats, a badge on the
-  portrait, the featured-research spotlight) — never for long text.
+  portrait) — never for long text.
+- **Glow tiles** (`.glow`) are the page's stages of colour: Home's featured
+  project and contact tiles, Résumé's skill cloud, Research's featured work
+  and closing call, Contact's email hero, the 404 links. Content sits
+  directly on the glow (no card or panel inside it); controls on it are white
+  tinted glass, and the one primary button stays `bg-accent`.
+- **Pill tones**: neutral for every tag (technologies, skills, topics,
+  languages, interests, research areas); `accent` only for dates and
+  in-progress statuses; `success` for published or graded results.
 - **Glass needs colour behind it.** Clear glass over flat colour looks grey,
   so glass widgets sit over the wallpaper or a `.ribbon`. A glass group on a
   flat `Panel` uses the tinted material with
@@ -247,7 +263,13 @@ per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
   returns `false` when it cannot play; then apply the change directly.
 - **Typography**: page titles use `text-display` through `PageIntro` (Home
   uses the same utility); section headings use `SectionHeading` with
-  `variant="section"` (page-level, h2) or `variant="panel"` (inside a panel).
+  `variant="section"` (page-level h2 under a hairline rule, its icon quiet on
+  the trailing edge) or `variant="panel"` (inside a panel, a small link-coloured
+  icon before the text). No icon tiles behind headings. Two sections side by
+  side (Languages/Interests, Certifications/Awards) use `gap-x-12` so their
+  rules read as two.
+- **Page stats** sit full width under the intro (`PageIntro` children,
+  `mt-14`) on every page that has them.
 - **Touch targets** are ≥ 40 px for standalone controls (glass `md` rows) and
   44–48 px for primary ones. Links inline in a sentence are exempt under WCAG
   2.5.8.

@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   colour (`sweepPage`); the theme is applied as a `.dark` class before first paint.
 - Page titles pair Geist with an Instrument Serif italic accent word; body text
   is Geist and Geist Mono. A back-to-top button is added.
+- One visual system across pages: a hairline page frame, section headings
+  under a hairline rule, quiet hairline panels, neutral tag pills, stat cards
+  with icons (two-up on phones), and glow tiles with their content set
+  directly on the colour. Certifications and awards are compact lists.
 - The design-system layer moved from `src/theme/` (MUI theme, tokens, `sx`
   variants) to colour tokens in `src/index.css` plus Tailwind primitives in
   `src/components/ui/` (`Container`, `Panel`, `Pill`, `Label`, `GlassStats`,

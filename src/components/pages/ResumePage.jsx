@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   Download, Briefcase, Building2, GraduationCap, Code, Award, Trophy, Sparkles, MapPin,
-  ArrowUpRight, CircleCheck, Languages,
+  ArrowUpRight, CircleCheck, Clock, Languages,
 } from 'lucide';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import AppIcon from '../AppIcon';
@@ -101,9 +101,6 @@ const EducationCard = ({ edu }) => {
   const subtitle = [edu?.institution, edu?.location].filter(Boolean).join(' · ');
   return (
     <Panel as="article" className="h-full p-6 sm:p-8">
-      <span aria-hidden="true" className="mb-5 grid size-11 place-items-center rounded-2xl bg-[rgb(var(--light-1)/0.14)] text-link">
-        <AppIcon icon={GraduationCap} size={20} />
-      </span>
       <h3 className="text-[1.375rem] leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]">{edu?.degree}</h3>
       {subtitle && <p className="mt-1 font-medium text-fg/80">{subtitle}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
@@ -119,32 +116,26 @@ const EducationCard = ({ edu }) => {
 };
 
 // Certifications and Awards share the `{ title, certificateLink }` shape, so
-// they render through one component, differing only by icon.
-const CredentialGrid = ({ items, icon }) => (
-  <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+// they render through one list, differing only by icon: one panel, a row each.
+const CredentialList = ({ items, icon }) => (
+  <Panel as="ul" className="divide-y divide-line px-6 sm:px-7">
     {items.map((item, index) => {
       const title = typeof item === 'string' ? item : (item?.title ?? '');
       const link = typeof item === 'object' ? item?.certificateLink : '';
       return (
-        <li key={`${title}-${index}`}>
-          <Panel className="flex h-full items-start gap-4 p-5">
-            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,rgb(var(--light-1)/0.25),rgb(var(--light-2)/0.2))] text-fg">
-              <AppIcon icon={icon} size={20} />
-            </span>
-            <div className="min-w-0">
-              <p className="font-semibold [overflow-wrap:anywhere]">{title}</p>
-              {link && (
-                <a href={link} target="_blank" rel="noopener noreferrer" aria-label={`View credential: ${title}`}
-                  className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-link underline-offset-4 hover:underline">
-                  View credential <AppIcon icon={ArrowUpRight} size={14} />
-                </a>
-              )}
-            </div>
-          </Panel>
+        <li key={`${title}-${index}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-4">
+          <AppIcon icon={icon} size={18} className="shrink-0 text-link" />
+          <p className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{title}</p>
+          {link && (
+            <a href={link} target="_blank" rel="noopener noreferrer" aria-label={`View credential: ${title}`}
+              className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-link underline-offset-4 hover:underline">
+              View credential <AppIcon icon={ArrowUpRight} size={14} />
+            </a>
+          )}
         </li>
       );
     })}
-  </ul>
+  </Panel>
 );
 
 // The skill cloud, on a panel of the page's light: with a few categories,
@@ -204,10 +195,10 @@ const ResumePage = ({ data }) => {
 
   const years = yearsOfExperience(experience);
   const stats = [
-    years && { value: `${years}+`, label: years === 1 ? 'Year' : 'Years' },
-    experience.length && { value: experience.length, label: experience.length === 1 ? 'Role' : 'Roles' },
-    skills.length && { value: skills.length, label: 'Skills' },
-    certifications.length && { value: certifications.length, label: certifications.length === 1 ? 'Certification' : 'Certifications' },
+    years && { value: `${years}+`, label: years === 1 ? 'Year' : 'Years', icon: Clock },
+    experience.length && { value: experience.length, label: experience.length === 1 ? 'Role' : 'Roles', icon: Briefcase },
+    skills.length && { value: skills.length, label: 'Skills', icon: Code },
+    certifications.length && { value: certifications.length, label: certifications.length === 1 ? 'Certification' : 'Certifications', icon: Award },
   ].filter(Boolean);
 
   const cv = resume.cvDownload ? resolveAsset(resume.cvDownload) : '';
@@ -256,28 +247,32 @@ const ResumePage = ({ data }) => {
             </Section>
           )}
           {(languages.length > 0 || interests.length > 0) && (
-            <div className="grid gap-x-5 gap-y-24 lg:grid-cols-2">
+            <div className="grid items-start gap-x-12 gap-y-24 lg:grid-cols-2">
               {languages.length > 0 && (
                 <Section id="languages" icon={Languages} title="Languages">
-                  <Panel className="p-6 sm:p-7"><PillList items={languages} tone="accent" label="Languages" /></Panel>
+                  <Panel className="p-6 sm:p-7"><PillList items={languages} label="Languages" /></Panel>
                 </Section>
               )}
               {interests.length > 0 && (
                 <Section id="interests" icon={Sparkles} title="Interests">
-                  <Panel className="p-6 sm:p-7"><PillList items={interests} tone="accent" label="Interests" /></Panel>
+                  <Panel className="p-6 sm:p-7"><PillList items={interests} label="Interests" /></Panel>
                 </Section>
               )}
             </div>
           )}
-          {certifications.length > 0 && (
-            <Section id="certifications" icon={Award} title="Certifications">
-              <CredentialGrid items={certifications} icon={Award} />
-            </Section>
-          )}
-          {awards.length > 0 && (
-            <Section id="awards" icon={Trophy} title="Awards">
-              <CredentialGrid items={awards} icon={Trophy} />
-            </Section>
+          {(certifications.length > 0 || awards.length > 0) && (
+            <div className="grid items-start gap-x-12 gap-y-24 lg:grid-cols-2">
+              {certifications.length > 0 && (
+                <Section id="certifications" icon={Award} title="Certifications">
+                  <CredentialList items={certifications} icon={Award} />
+                </Section>
+              )}
+              {awards.length > 0 && (
+                <Section id="awards" icon={Trophy} title="Awards">
+                  <CredentialList items={awards} icon={Trophy} />
+                </Section>
+              )}
+            </div>
           )}
         </div>
       </div>

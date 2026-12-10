@@ -91,7 +91,7 @@ const ProjectBody = ({ project, featured }) => {
       <p className="mt-5 flex-1 text-lg leading-relaxed text-muted">{project?.description}</p>
       {shownTech.length > 0 && (
         <ul className="mt-6 flex flex-wrap gap-2" aria-label={`Technologies used in ${name}`}>
-          {shownTech.map((tech) => <li key={tech}><Pill tone="accent">{tech}</Pill></li>)}
+          {shownTech.map((tech) => <li key={tech}><Pill>{tech}</Pill></li>)}
           {extraTech > 0 && <li><Pill>+{extraTech}</Pill></li>}
         </ul>
       )}
@@ -178,7 +178,7 @@ const ProjectDialog = ({ project: requested, onClose }) => {
                 <GlassDialogTitle className="!text-[1.75rem] !leading-tight tracking-tight">{project.name}</GlassDialogTitle>
                 <ProjectMeta role={project.role} duration={project.duration} className="mt-2 opacity-90" />
                 <GlassDialogDescription className="mt-4 !text-[15px] leading-relaxed">{project.description}</GlassDialogDescription>
-                <PillList items={technologies} tone="accent" className="mt-5" label="Technologies" />
+                <PillList items={technologies} className="mt-5" label="Technologies" />
                 {project.dates && <p className="mt-4 text-sm opacity-70">{project.dates}</p>}
               </div>
               <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
@@ -219,7 +219,9 @@ const ProjectsPage = ({ data }) => {
     <Container>
       <PageIntro icon={FolderOpen} eyebrow="Builds & experiments" title="Featured" accent="projects"
         description="Selected projects and the technologies behind them — open any screenshot for the full story."
-        action={stats.length > 0 && <GlassStats items={stats} className="w-full md:w-[30rem]" />} />
+      >
+        {stats.length > 0 && <GlassStats items={stats} className="mt-14" />}
+      </PageIntro>
 
       {technologies.length > 1 && (
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

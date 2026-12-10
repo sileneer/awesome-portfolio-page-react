@@ -161,10 +161,10 @@
 .wallpaper {
   background:
     radial-gradient(circle at center, rgb(12 12 16 / 0.08) 1px, transparent 1.6px) 0 0 / 22px 22px,
-    radial-gradient(48rem 38rem at 2% 4%, rgb(var(--light-2) / 0.5), transparent 70%),
-    radial-gradient(54rem 40rem at 98% 0%, rgb(var(--light-1) / 0.5), transparent 70%),
-    radial-gradient(46rem 44rem at 88% 94%, rgb(var(--light-3) / 0.45), transparent 70%),
-    radial-gradient(42rem 34rem at 8% 98%, rgb(var(--light-4) / 0.38), transparent 70%),
+    radial-gradient(48rem 38rem at 2% 4%, rgb(var(--light-2) / 0.38), transparent 70%),
+    radial-gradient(54rem 40rem at 98% 0%, rgb(var(--light-1) / 0.38), transparent 70%),
+    radial-gradient(46rem 44rem at 88% 94%, rgb(var(--light-3) / 0.32), transparent 70%),
+    radial-gradient(42rem 34rem at 8% 98%, rgb(var(--light-4) / 0.26), transparent 70%),
     var(--bg);
 }
 

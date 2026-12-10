@@ -19,13 +19,10 @@ import AvailabilityDot from '../ui/AvailabilityDot';
  * and a glass copy button that confirms with a toast.
  */
 const ContactMethod = ({ icon, label, value, href, copyLabel, onCopy }) => (
-  <li className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
-    <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[rgb(var(--light-1)/0.14)] text-link">
-      <AppIcon icon={icon} size={20} />
-    </span>
+  <li className="flex items-center gap-3 py-4 first:pt-0 last:pb-0">
     <div className="min-w-0 flex-1">
-      <Label as="span" className="block">{label}</Label>
-      <a href={href} title={value} className="block min-h-10 py-2 leading-6 font-semibold [overflow-wrap:anywhere] underline-offset-4 hover:text-link hover:underline">
+      <Label as="span" className="flex items-center gap-2"><AppIcon icon={icon} size={14} className="text-link" />{label}</Label>
+      <a href={href} title={value} className="block min-h-10 py-2 leading-6 font-semibold break-all underline-offset-4 hover:text-link hover:underline">
         {value}
       </a>
     </div>
@@ -136,7 +133,7 @@ const ContactPage = ({ data }) => {
 
       <GlassStats items={stats} className="mt-16" />
 
-      <div className="mt-16 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-16 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         {personalInfo.email && (
           <Panel as="section" aria-labelledby="write" className="flex flex-col p-6 sm:p-10">
             <SectionHeading id="write" icon={PenLine} variant="panel">Write a message</SectionHeading>

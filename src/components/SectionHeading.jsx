@@ -3,32 +3,24 @@ import { cn } from '../utils/cn';
 
 /**
  * Section headings. `variant` picks the size for the role:
- *   section — a page-level section (h2)
+ *   section — a page-level section (h2): a hairline rule across the column,
+ *             the title on the leading edge and its icon, quiet, on the trailing one
  *   panel   — a heading inside a panel (h2 unless `as` says otherwise)
  */
 const SectionHeading = ({ icon, children, variant = 'section', as: Tag = 'h2', id, className }) => {
-  const section = variant === 'section';
+  if (variant === 'section') {
+    return (
+      <div className={cn('mb-9 flex items-center justify-between gap-4 border-t border-line pt-6', className)}>
+        <Tag id={id} className="min-w-0 text-[1.875rem] leading-tight font-semibold tracking-[-0.035em] text-fg sm:text-[2.25rem]">
+          {children}
+        </Tag>
+        {icon && <AppIcon icon={icon} size={20} className="shrink-0 text-muted" />}
+      </div>
+    );
+  }
   return (
-    <Tag
-      id={id}
-      className={cn(
-        'flex items-center font-semibold tracking-tight text-fg',
-        section ? 'mb-9 gap-4 text-[1.875rem] leading-tight tracking-[-0.03em] sm:text-[2.375rem]' : 'mb-5 gap-3 text-lg',
-        className,
-      )}
-    >
-      {icon && (
-        <span
-          aria-hidden="true"
-          className={cn(
-            // The page's own light, so each page's headings carry its colour.
-            'grid shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,rgb(var(--light-2)/0.22),rgb(var(--light-1)/0.22))] text-link ring-1 ring-[rgb(var(--light-1)/0.25)] ring-inset',
-            section ? 'size-11' : 'size-8 rounded-xl',
-          )}
-        >
-          <AppIcon icon={icon} size={section ? 20 : 16} />
-        </span>
-      )}
+    <Tag id={id} className={cn('mb-5 flex items-center gap-2.5 text-lg font-semibold tracking-tight text-fg', className)}>
+      {icon && <AppIcon icon={icon} size={18} className="shrink-0 text-link" />}
       <span className="min-w-0">{children}</span>
     </Tag>
   );

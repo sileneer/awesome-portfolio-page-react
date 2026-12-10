@@ -10,7 +10,8 @@ import { cn } from '../../utils/cn';
 const Panel = ({ as: Tag = 'div', className, children, ...rest }) => (
   <Tag
     className={cn(
-      'rounded-3xl border border-line bg-surface shadow-[0_1px_2px_rgb(15_23_42/0.04),0_18px_48px_-24px_rgb(15_23_42/0.28)] backdrop-blur-xl dark:shadow-[0_18px_48px_-24px_rgb(0_0_0/0.8)]',
+      // A hairline and a breath of shadow: the surface is quiet so the glass is the event.
+      'rounded-3xl border border-line bg-surface shadow-[0_1px_2px_rgb(15_23_42/0.04)] backdrop-blur-xl dark:shadow-none',
       className,
     )}
     {...rest}

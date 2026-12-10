@@ -60,7 +60,7 @@ const Portrait = ({ photo, name, location }) => (
 );
 
 // "Now": the current (first) role from the résumé.
-const NowTile = ({ role }) => (
+const NowTile = ({ role, resumePath }) => (
   <Panel className="flex flex-col gap-8 p-7 sm:p-8">
     <div className="flex items-center justify-between gap-3">
       <Label as="span">Currently</Label>
@@ -71,7 +71,10 @@ const NowTile = ({ role }) => (
       {role.company && <p className="mt-1 font-serif text-2xl text-muted italic">at {role.company}</p>}
     </div>
     {role.description && <p className="line-clamp-5 leading-relaxed text-muted">{role.description}</p>}
-    {role.technologies?.length > 0 && <PillList items={role.technologies} label="Technologies" className="mt-auto" />}
+    {role.technologies?.length > 0 && <PillList items={role.technologies} label="Technologies" />}
+    <PageButton to={resumePath} material="tinted" className="mt-auto self-start bg-neutral-100 dark:bg-neutral-800 dark:text-white">
+      Full résumé
+    </PageButton>
   </Panel>
 );
 
@@ -198,8 +201,8 @@ const HomePage = ({ data }) => {
         <GlassStats items={stats} />
       </Container>
 
-      <Container className="mt-6 grid gap-4 sm:gap-5 lg:grid-cols-3">
-        {current && <NowTile role={current} />}
+      <Container className="mt-12 grid gap-4 sm:gap-5 lg:grid-cols-3">
+        {current && <NowTile role={current} resumePath={pathOf(data, 'ResumePage')} />}
         {projects[0] && <ProjectTile project={projects[0]} projectsPath={pathOf(data, 'ProjectsPage')} />}
         {skills.length > 0 && <SkillsTile skills={skills} />}
         <ContactTile email={personalInfo.email} contactPath={pathOf(data, 'ContactPage')} />

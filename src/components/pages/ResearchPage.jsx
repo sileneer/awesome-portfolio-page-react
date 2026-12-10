@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Copy, FlaskConical, Sparkles } from 'lucide';
-import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GlassCard } from '@/components/liquid-glass';
+import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass';
 import AppIcon from '../AppIcon';
 import SectionHeading from '../SectionHeading';
 import PageIntro from '../PageIntro';
@@ -21,14 +21,16 @@ const EMPTY_FILTERS = { year: 'all', type: 'all', topic: 'all' };
 /**
  * An entry's resources — and, for a publication, its citation — as one
  * GlassButtonGroup: related actions on the same thing share one body of glass.
- * Tinted (white, a neutral in dark mode) because it sits on a flat panel,
- * where clear glass would have nothing to bend. Renders nothing when empty.
+ * Tinted because it sits on a flat surface, where clear glass would have
+ * nothing to bend: a neutral on a panel, white over a glow (`onGlow`).
+ * Renders nothing when empty.
  */
-const Resources = ({ links = {}, title, onCopy }) => {
+const Resources = ({ links = {}, title, onCopy, onGlow = false }) => {
   const entries = Object.entries(RESOURCE_LABELS).filter(([key]) => links[key]);
   if (!entries.length && !onCopy) return null;
   return (
-    <GlassButtonGroup aria-label={`Resources for ${title}`} className="max-w-full flex-wrap bg-neutral-100 dark:bg-neutral-800 dark:text-white">
+    <GlassButtonGroup aria-label={`Resources for ${title}`}
+      className={`max-w-full flex-wrap ${onGlow ? 'bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white' : 'bg-neutral-100 dark:bg-neutral-800 dark:text-white'}`}>
       {entries.map(([key, label]) => (
         <GlassButtonGroupItem key={key} asChild>
           <a href={resolveAsset(links[key])} target="_blank" rel="noopener noreferrer" aria-label={`${label} for ${title} (opens in a new tab)`}>
@@ -108,28 +110,28 @@ const ResearchProject = ({ item }) => (
   </Panel>
 );
 
-// The featured entry: a GlassCard spotlight over a tile of page light.
+// The featured entry, set directly on a tile of the page's light, like every
+// other glow tile; its controls are white tinted glass over the colour.
 const FeaturedWork = ({ featured, onReveal }) => {
   const { item, kind } = featured;
   const statuses = kind === 'publication' ? PUBLICATION_STATUSES : PROJECT_STATUSES;
   return (
-    <section id="featured-work" aria-label="Featured work" className="relative isolate mb-24 scroll-mt-8">
-      <div aria-hidden="true" className="glow absolute -inset-x-2 -inset-y-4 -z-10 rounded-[48px] sm:-inset-x-4 sm:-inset-y-6" />
-      <GlassCard tint={0.78} className="rounded-[32px] p-7 sm:p-10">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.16em] uppercase opacity-80">
-            <AppIcon icon={Sparkles} size={14} /> Featured work
-          </h2>
-          <Pill tone="accent">{statuses[item.status]}</Pill>
-        </div>
-        <p className="mt-5 max-w-[30ch] text-[1.75rem] leading-tight font-semibold tracking-tight text-balance sm:text-[2rem]">{item.title}</p>
-        <p className="mt-4 max-w-[64ch] leading-relaxed opacity-80">{item.contribution ?? item.summary}</p>
-        <PillList items={item.topics} className="mt-5" label="Topics" />
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Resources links={item.links} title={item.title} />
-          <GlassButton onClick={onReveal} icon={<AppIcon icon={ArrowDown} />}>View full entry</GlassButton>
-        </div>
-      </GlassCard>
+    <section id="featured-work" aria-label="Featured work" className="glow mb-24 scroll-mt-8 rounded-[32px] p-7 sm:p-10">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.16em] text-fg/70 uppercase">
+          <AppIcon icon={Sparkles} size={14} /> Featured work
+        </h2>
+        <Pill className="border-transparent bg-white/80 dark:bg-neutral-900/70">{statuses[item.status]}</Pill>
+      </div>
+      <p className="mt-5 max-w-[26ch] text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance sm:text-[2.25rem]">{item.title}</p>
+      <p className="mt-4 max-w-[60ch] leading-relaxed text-fg/80">{item.contribution ?? item.summary}</p>
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <Resources links={item.links} title={item.title} onGlow />
+        <GlassButton onClick={onReveal} material="tinted" icon={<AppIcon icon={ArrowDown} />}
+          className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white">
+          View full entry
+        </GlassButton>
+      </div>
     </section>
   );
 };
@@ -184,7 +186,7 @@ const ResearchPage = ({ data }) => {
           {intro.areas?.length > 0 && (
             <div>
               <Label as="h2" className="mb-3">Research areas</Label>
-              <PillList items={intro.areas} tone="accent" label="Research areas" />
+              <PillList items={intro.areas} label="Research areas" />
             </div>
           )}
           {intro.profiles?.length > 0 && (
@@ -252,17 +254,14 @@ const ResearchPage = ({ data }) => {
           </section>
 
           {intro.collaboration && (
-            <div className="relative isolate mt-28">
-              <div aria-hidden="true" className="glow absolute -inset-x-2 -inset-y-4 -z-10 rounded-[48px] sm:-inset-x-4 sm:-inset-y-6" />
-              <Panel className="flex flex-col gap-6 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+            <div className="glow mt-28 flex flex-col gap-6 rounded-[32px] p-7 sm:flex-row sm:items-center sm:justify-between sm:p-10">
               <div>
-                <h2 className="text-[1.75rem] leading-tight font-semibold tracking-tight sm:text-[2rem]">Have a research question <span className="serif-accent">in common?</span></h2>
-                <p className="mt-2 text-muted">Get in touch to discuss ideas and collaboration.</p>
+                <h2 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] sm:text-[2rem]">Have a research question <span className="serif-accent">in common?</span></h2>
+                <p className="mt-2 text-fg/75">Get in touch to discuss ideas and collaboration.</p>
               </div>
               <GlassButton asChild size="lg" material="tinted" icon={<AppIcon icon={ArrowRight} />} className="shrink-0 bg-accent text-white">
                 <RouterLink to="/contact">Let’s talk</RouterLink>
               </GlassButton>
-              </Panel>
             </div>
           )}
         </div>
