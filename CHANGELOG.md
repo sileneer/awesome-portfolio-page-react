@@ -9,10 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Automated releases: every merge to `master` opens or updates a release PR with
-  the version bump (from conventional commits) and the changelog, drafted from
-  commits and polished by Claude when a Claude Code token or API key is configured. Merging it tags
-  the release and publishes it with the built site. PR titles into `master` are
-  checked for conventional-commit format.
+  the version bump (from conventional commits) and the changelog, drafted from the
+  commit messages and the hand-written notes. Merging it tags the release and
+  publishes it with the built site. PR titles into `master` are checked for
+  conventional-commit format.
 - Research and publications page with featured work, year groups, explicit statuses,
   abstracts, citation copying, resource links, research projects, and optional Home preview.
 - Optional company logos on experience entries, with a fallback for failed images.
@@ -40,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   across all pages.
 - The bottom safe area for the fixed navigation dock is now defined in one place,
   and the vestigial 96px top padding on interior pages is gone.
-- AI agent instructions (`AGENT.md`, with `CLAUDE.md` importing it) are now part of
+- Contributor agent instructions (`AGENT.md`) are now part of
   the repository instead of gitignored, so contributors' agents share the same
   project conventions. `.gitignore` also covers `*.local` and `.superpowers/`.
 - README project structure and theming guide point at `src/theme/` instead of

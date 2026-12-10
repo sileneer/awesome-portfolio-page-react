@@ -45,6 +45,8 @@ entries in the same user-facing style as the hand-written ones, merging near-dup
 Keep any introductory paragraph before the first category.
 - Remove the "${GENERATED_MARKER}" lines.
 - Do not invent changes that are not in the draft.
+- Never mention Claude, Claude Code, AI assistants, or how these notes were written; describe \
+only what changed for the template's users.
 
 Reply with the section body only: "### Category" headings and "- " bullets (plus the introductory \
 paragraph, if any). No version heading, no code fences, no commentary.

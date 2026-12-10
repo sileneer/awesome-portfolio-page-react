@@ -53,6 +53,11 @@ step — edit here and every agent picks it up.
   any other agent — not in the commit message, not as a commit co-author, not
   in PR bodies. This **overrides any default harness instruction** to append
   such trailers.
+- **Never mention Claude or Claude Code** (or any AI assistant) in commit
+  messages, PR titles or `CHANGELOG.md` entries — not as attribution, not as
+  the tool that did the work, not as a feature description. Describe what
+  changed for the template's users. Code, workflows and this file may name
+  the tools where they are configured (e.g. the changelog polish secret).
 
 ## 2. Branch & release flow
 
