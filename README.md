@@ -29,7 +29,7 @@ from [UI SDK](https://www.npmjs.com/package/@ui-sdk/react), pinned to the
 version the registry targets.
 
 ### Where the glass is used
-- **Navigation**: the header (a bottom dock on phones) and the in-page section navigators are `GlassButtonGroup`s whose items are links
+- **Navigation**: the header's page links (a bottom dock on phones) slide a glass lens to the current page, as the library's tabs do; the in-page section navigators are `GlassButtonGroup`s of links
 - **Actions**: `GlassButton` for every call to action, copy button and gallery control
 - **Inputs**: `GlassTabs` (skill categories), `GlassSelect` (project filter), `GlassInput` (contact composer)
 - **Overlays**: `GlassDialog` for the project detail view and `GlassToaster` for copy confirmations

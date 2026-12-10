@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   under a hairline rule, quiet hairline panels, neutral tag pills, stat cards
   with icons (two-up on phones), and glow tiles with their content set
   directly on the colour. Certifications and awards are compact lists.
+- The header's page links work like Liquid Glass tabs: the current page is a
+  white pill, and moving to another page slides it there as a glass lens
+  that bends the labels it passes.
 - The design-system layer moved from `src/theme/` (MUI theme, tokens, `sx`
   variants) to colour tokens in `src/index.css` plus Tailwind primitives in
   `src/components/ui/` (`Container`, `Panel`, `Pill`, `Label`, `GlassStats`,

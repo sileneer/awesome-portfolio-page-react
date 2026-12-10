@@ -274,7 +274,15 @@ per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
   44–48 px for primary ones. Links inline in a sentence are exempt under WCAG
   2.5.8.
 - **Shell**: `Navigation` is one fixed glass header (brand, page links, theme
-  toggle); below `md` the page links become a fixed bottom dock. `<main>`
+  toggle); below `md` the page links become a fixed bottom dock. The page
+  links work as the library's tabs do: a `role="tablist"` track with
+  `GlassLens` (the lens `GlassTabs` is built on) sliding a flat white
+  highlight to the current page. The lens only finds `role="tab"`/`"radio"`
+  options, so each item is a router `Link` with `role="tab"`,
+  `aria-selected` and `aria-current="page"` (the user chose the lens over
+  plain links). Don't remove `data-glass-highlight` or the
+  `[[data-glass-moving]_&]` / `[[data-glass-traveling]_&]` classes: the lens
+  needs them. Not `GlassTabs` itself: its options are radios, not links. `<main>`
   clears the header with `pt-28 sm:pt-36` and `html` has `scroll-padding-top`,
   so pages add no top padding of their own (`<Container>` bare).
 - **Bottom safe area** is defined once, by the footer's bottom margin

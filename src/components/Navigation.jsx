@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Home, FileText, LayoutGrid, BookOpen, Mail } from 'lucide';
-import { GlassButton, GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass';
+import { GlassButton, GlassLens } from '@/components/liquid-glass';
 import AppIcon from './AppIcon';
 import ThemeToggle from './ThemeToggle';
 import Container from './ui/Container';
@@ -13,20 +13,28 @@ const initials = (name = '') =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 
 /**
- * The site header: one 48 px row of glass fixed over the page, so the content
+ * The site header: one row of glass fixed over the page, so the content
  * scrolls under the controls and they bend it. The owner's mark at one end, the
- * theme at the other and the pages — one GlassButtonGroup of router links, one
- * tab stop with arrow keys between pages — between them.
+ * theme at the other and the pages between them.
  *
- * Below `md` the page group leaves the row and becomes a dock at the bottom of
- * the screen (icons, names kept for screen readers); the footer owns the
- * bottom clearance for it. The bar itself is not a surface: only the controls
- * are glass, and the empty space between them lets clicks through.
+ * The pages work as the library's tabs do: the current page carries a flat
+ * highlight, and `GlassLens` (the lens `GlassTabs` is built on) slides it to the
+ * next page as clear glass that bends the labels it passes; press, hold and
+ * drag work too. The lens needs its options to carry role="tab", so each item
+ * is a router link marked as a tab (`aria-selected`), and the current one keeps
+ * `aria-current="page"`.
+ *
+ * Below `md` the pages leave the row and become a dock at the bottom of the
+ * screen (icons, names kept for screen readers); the footer owns the bottom
+ * clearance for it. The bar itself is not a surface: only the controls are
+ * glass, and the empty space between them lets clicks through.
  */
 const Navigation = ({ data }) => {
   const { pathname } = useLocation();
   const isActive = (path) => (path === '/' ? pathname === '/' : pathname.startsWith(path));
   const brand = data.navigation.brand ?? data.personalInfo?.name ?? '';
+  const items = data.navigation.menuItems;
+  const current = items.find((item) => isActive(item.path))?.path ?? null;
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40">
@@ -41,20 +49,27 @@ const Navigation = ({ data }) => {
         </GlassButton>
 
         <nav aria-label="Primary" className="pointer-events-auto max-md:fixed max-md:bottom-4 max-md:left-1/2 max-md:-translate-x-1/2">
-          <GlassButtonGroup aria-label="Pages" material="clear" size="lg" tint={0.4}>
-            {data.navigation.menuItems.map((item) => {
-              const active = isActive(item.path);
+          <div role="tablist" aria-label="Pages" data-glass-host=""
+            className="relative isolate inline-flex items-center gap-1 rounded-full border border-line bg-[rgb(12_12_16/0.05)] p-1 backdrop-blur-xl dark:bg-white/[0.07]">
+            <GlassLens value={current} orientation="horizontal" />
+            {items.map((item) => {
+              const active = item.path === current;
               return (
-                <GlassButtonGroupItem key={item.path} asChild className={cn('relative max-md:px-0', active ? 'text-link' : 'font-medium')}>
-                  <Link to={item.path} aria-current={active ? 'page' : undefined}>
-                    <AppIcon icon={ICONS[item.name.toLowerCase()] ?? Home} />
-                    <span className="max-md:sr-only">{item.name}</span>
-                    {active && <span aria-hidden="true" className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current" />}
-                  </Link>
-                </GlassButtonGroupItem>
+                <Link key={item.path} to={item.path} role="tab" aria-selected={active} aria-current={active ? 'page' : undefined}
+                  aria-label={item.name}
+                  className={cn(
+                    'relative inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200 select-none max-md:w-11 max-md:px-0 [[data-glass-moving]_&]:transition-none [&_svg]:size-4 [&_svg]:shrink-0',
+                    active
+                      ? 'text-neutral-900 dark:text-white [[data-glass-traveling]_&]:text-muted'
+                      : 'text-muted hover:text-fg',
+                  )}>
+                  {active && <span aria-hidden="true" data-glass-highlight="" className="absolute inset-0 rounded-full bg-white shadow-[0_1px_2px_rgb(12_12_16/0.08)] dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0" />}
+                  <span aria-hidden="true" className="relative z-20 flex"><AppIcon icon={ICONS[item.name.toLowerCase()] ?? Home} /></span>
+                  <span aria-hidden="true" className="relative z-20 max-md:hidden">{item.name}</span>
+                </Link>
               );
             })}
-          </GlassButtonGroup>
+          </div>
         </nav>
 
         <span className="pointer-events-auto inline-flex">
