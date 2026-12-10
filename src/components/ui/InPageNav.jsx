@@ -1,9 +1,7 @@
-import React from 'react';
-import { Box, Link, Stack, useTheme } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass';
 import AppIcon from '../AppIcon';
-import { radius, touchTarget, iconSize } from '../../theme/tokens';
 import { useActiveSection } from '../../utils/useActiveSection';
+import { cn } from '../../utils/cn';
 
 // No `behavior` here on purpose: omitting it inherits `html { scroll-behavior }`
 // from index.css, which already flips to `auto` under prefers-reduced-motion.
@@ -16,58 +14,30 @@ const scrollToSection = (e, id) => {
 };
 
 /**
- * The one in-page navigation.
- *
- * The Résumé page had a full treatment (icon, accent bar, scrollspy) while
- * the Research page had bare links with no active state at all. Both now use
- * this component, so scrolling tells the reader where they are on either
- * page.
- *
- * Anchors keep the page deep-linkable and keyboard-navigable.
+ * The one in-page navigation (Résumé and Research): a vertical
+ * GlassButtonGroup — one body of glass — whose items are anchor links. One tab
+ * stop, arrow keys between sections; the section in view is marked
+ * `aria-current` by a scrollspy.
  */
-const InPageNav = ({ items, ariaLabel, sx }) => {
-  const theme = useTheme();
+const InPageNav = ({ items, ariaLabel, className }) => {
   const activeId = useActiveSection(items.map((item) => item.id));
-
   return (
-    <Box component="nav" aria-label={ariaLabel} sx={sx}>
-      <Stack spacing={0.5}>
-        {items.map(({ id, label, icon: Icon }) => {
+    <nav aria-label={ariaLabel} className={className}>
+      <GlassButtonGroup aria-label={ariaLabel} orientation="vertical" material="clear" size="lg" className="w-full">
+        {items.map(({ id, label, icon }) => {
           const active = id === activeId;
           return (
-            <Link
-              key={id}
-              href={`#${id}`}
-              onClick={(e) => scrollToSection(e, id)}
-              aria-current={active ? 'true' : undefined}
-              underline="none"
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1.25,
-                px: 1.5,
-                py: 1,
-                minHeight: touchTarget,
-                borderRadius: radius.sm,
-                fontSize: '0.9rem',
-                fontWeight: active ? 700 : 500,
-                color: active ? theme.palette.primary.main : theme.palette.text.secondary,
-                borderLeft: `2px solid ${active ? theme.palette.primary.main : 'transparent'}`,
-                background: active ? alpha(theme.palette.primary.main, 0.08) : 'transparent',
-                transition: 'color 0.2s ease, background 0.2s ease, border-color 0.2s ease',
-                '&:hover': {
-                  color: theme.palette.primary.main,
-                  background: alpha(theme.palette.primary.main, 0.06),
-                },
-              }}
-            >
-              {Icon && <AppIcon icon={Icon} size={iconSize.control} />}
-              {label}
-            </Link>
+            <GlassButtonGroupItem key={id} asChild className={cn('w-full !justify-start', active ? 'text-link' : 'font-medium opacity-80')}>
+              <a href={`#${id}`} onClick={(e) => scrollToSection(e, id)} aria-current={active ? 'true' : undefined}>
+                {icon && <AppIcon icon={icon} />}
+                <span className="truncate">{label}</span>
+                {active && <span aria-hidden="true" className="ml-auto size-1.5 rounded-full bg-current" />}
+              </a>
+            </GlassButtonGroupItem>
           );
         })}
-      </Stack>
-    </Box>
+      </GlassButtonGroup>
+    </nav>
   );
 };
 

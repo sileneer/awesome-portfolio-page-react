@@ -1,86 +1,26 @@
-import { Box, Container, Typography, Link, useTheme } from '@mui/material';
 import { Heart } from 'lucide';
-import { Github } from './brandIcons';
 import AppIcon from './AppIcon';
-import { iconSize, bottomSafeArea } from '../theme/tokens';
+import Container from './ui/Container';
 
-const Footer = () => {
-  const theme = useTheme();
+// The links are inline in a sentence, so WCAG's target-size rule does not apply
+// (2.5.8 exempts targets in a sentence); they get vertical padding instead.
+const link = 'inline-block py-2 font-medium text-link underline-offset-4 hover:underline';
 
-  // The links are inline in a sentence, so WCAG's 44px target rule does not
-  // apply to them (WCAG 2.5.8 exempts targets in a sentence). They still get
-  // vertical padding so they are comfortably tappable on a phone.
-  const linkSx = {
-    color: 'primary.main',
-    textDecoration: 'none',
-    display: 'inline-block',
-    py: 1,
-    '&:hover': { textShadow: `0 0 8px ${theme.palette.primary.main}` },
-  };
-
-  return (
-    <Box
-      component="footer"
-      sx={{
-        mt: 'auto',
-        py: 4,
-        px: 2,
-        backgroundColor: 'transparent',
-        borderTop: `1px solid ${theme.palette.divider}`,
-        // Clearance for the fixed bottom navigation dock. This is the only
-        // place the bottom safe area is defined.
-        mb: bottomSafeArea,
-      }}
-    >
-      <Container maxWidth="lg">
-        <Typography
-          variant="body2"
-          sx={{
-            color: 'text.secondary',
-            align: 'center',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 0.5,
-            flexWrap: 'wrap',
-            fontFamily: '"Outfit", sans-serif',
-          }}
-        >
-          Crafted with{' '}
-          <AppIcon icon={Heart} size={iconSize.inline} label="love" style={{ color: theme.palette.secondary.main }} />
-          {' '}using{' '}
-          <Link
-            href="https://react.dev"
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={linkSx}
-          >
-            React
-          </Link>
-          {' '}&{' '}
-          <Link
-            href="https://framer.com/motion"
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={{ ...linkSx, color: 'secondary.main', '&:hover': { textShadow: `0 0 8px ${theme.palette.secondary.main}` } }}
-          >
-            Framer Motion
-          </Link>
-          {' '}•{' '}
-          <AppIcon icon={Github} size={iconSize.inline} aria-hidden="true" />
-          {' '}Built with{' '}
-          <Link
-            href="https://github.com/sileneer/awesome-portfolio-page-react"
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={linkSx}
-          >
-            Awesome Portfolio Template
-          </Link>
-        </Typography>
-      </Container>
-    </Box>
-  );
-};
+const Footer = () => (
+  // mb-28: clearance for the fixed navigation dock. This is the only place the
+  // bottom safe area is defined — pages and <main> add no bottom padding.
+  <footer className="mt-auto mb-28 border-t border-line pt-8">
+    <Container>
+      <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center text-sm text-muted">
+        Crafted with <AppIcon icon={Heart} size={14} label="love" className="text-rose-500" /> using
+        <a className={link} href="https://react.dev" target="_blank" rel="noopener noreferrer">React</a>
+        &amp;
+        <a className={link} href="https://liquidglass.onemorethink.dev" target="_blank" rel="noopener noreferrer">Liquid Glass UI</a>
+        <span aria-hidden="true">·</span>
+        <a className={link} href="https://github.com/sileneer/awesome-portfolio-page-react" target="_blank" rel="noopener noreferrer">Awesome Portfolio Template</a>
+      </p>
+    </Container>
+  </footer>
+);
 
 export default Footer;

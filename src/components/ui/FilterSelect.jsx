@@ -1,44 +1,30 @@
-import React from 'react';
-import { Box } from '@mui/material';
-import Label from './Label';
-import { radius, touchTarget } from '../../theme/tokens';
+import { useId } from 'react';
+import { ChevronDown } from 'lucide';
+import AppIcon from '../AppIcon';
 
 /**
- * A filter dropdown.
- *
- * A native `<select>` is kept on purpose: it is keyboard- and
- * screen-reader-native, and the Research page's filters are single-choice
- * dropdowns rather than the multi-select tag toggles the Projects page uses.
- * It is styled here so it speaks the same control language as every other
- * input in the app (same radius, border, height and focus ring).
+ * A native <select> with the site's look. Research filters stay native on
+ * purpose (several on one screen; GlassSelect is one stretching list per
+ * screen), and the tests drive their `change` event.
  */
-const FilterSelect = ({ label, value, onChange, children, sx }) => (
-  <Box component="label" sx={{ flex: '1 1 120px', minWidth: 0, ...sx }}>
-    <Label component="span">{label}</Label>
-    <Box
-      component="select"
-      aria-label={label}
-      value={value}
-      onChange={onChange}
-      sx={{
-        display: 'block',
-        width: '100%',
-        mt: 0.5,
-        p: 1.25,
-        minHeight: touchTarget,
-        borderRadius: radius.sm,
-        border: 1,
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        color: 'text.primary',
-        font: 'inherit',
-        cursor: 'pointer',
-        '&:hover': { borderColor: 'primary.main' },
-      }}
-    >
-      {children}
-    </Box>
-  </Box>
-);
+const FilterSelect = ({ label, value, onChange, children }) => {
+  const id = useId();
+  return (
+    <div className="flex min-w-40 flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium">{label}</label>
+      <div className="relative">
+        <select
+          id={id}
+          value={value}
+          onChange={onChange}
+          className="h-11 w-full cursor-pointer appearance-none rounded-full border border-line bg-surface-strong pr-10 pl-4 text-sm text-fg"
+        >
+          {children}
+        </select>
+        <AppIcon icon={ChevronDown} size={16} className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted" />
+      </div>
+    </div>
+  );
+};
 
 export default FilterSelect;

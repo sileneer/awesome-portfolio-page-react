@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <link rel="icon" href="/favicon.ico" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#07080d" />
 
   <title>%PORTFOLIO_NAME% | %PORTFOLIO_TITLE%</title>
   <meta name="description" content="%PORTFOLIO_DESCRIPTION%" />
@@ -32,7 +32,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" />
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&display=swap" />
+
+  <script>
+    // Set the theme class before the first paint so a dark page never flashes
+    // light. Mirrors ThemeContext: 'themeMode' is light | dark | system.
+    (function () {
+      try {
+        var p = localStorage.getItem('themeMode');
+        var dark = p === 'dark' || ((p !== 'light') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) { /* storage unavailable */ }
+    }());
+  </script>
 
   <script>
     // Decode the SPA-fallback redirect from 404.html so BrowserRouter sees the real path.

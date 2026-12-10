@@ -1,65 +1,53 @@
-import React from 'react';
-import { Box, Button, Container, Stack, useTheme } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { Compass, House } from 'lucide';
+import { GlassButton, GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass';
 import AppIcon from '../AppIcon';
 import PageIntro from '../PageIntro';
-import { gradientCta } from '../../theme/variants';
-import { buttonHeight, iconSize, pagePaddingTop } from '../../theme/tokens';
+import Container from '../ui/Container';
+import Label from '../ui/Label';
 
 /**
  * Shown for any URL that does not match a page in navigation.json.
  *
  * Unknown URLs used to redirect silently to Home, which hid mistyped links
  * from both visitors and the site owner. This page says what happened and
- * offers the real pages instead.
+ * offers the real pages instead: one tinted way home, and the rest as one
+ * body of glass.
  */
 const NotFoundPage = ({ data }) => {
-  const theme = useTheme();
   const { pathname } = useLocation();
   const otherPages = data.navigation.menuItems.filter((item) => item.path !== '/');
 
   return (
-    <Box sx={{ pt: pagePaddingTop }}>
-      <Container maxWidth="lg">
-        <PageIntro
-          icon={Compass}
-          eyebrow="Error 404"
-          title="Page not found"
-          description={`There is no page at ${pathname}. The link may be mistyped, or the page may have moved.`}
-        >
-          <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ mt: 4, gap: 2, flexWrap: 'wrap' }}>
-            <Button
-              component={RouterLink}
-              to="/"
-              variant="contained"
-              startIcon={<AppIcon icon={House} size={iconSize.control} />}
-              sx={{
-                ...gradientCta(theme),
-                minHeight: buttonHeight.lg,
-                px: 4,
-                fontWeight: 700,
-                '&:hover': { boxShadow: `0 0 20px ${alpha(theme.palette.primary.main, 0.4)}` },
-              }}
-            >
-              Back to home
-            </Button>
-            {otherPages.map((item) => (
-              <Button
-                key={item.path}
-                component={RouterLink}
-                to={item.path}
-                variant="outlined"
-                sx={{ minHeight: buttonHeight.md, px: 3 }}
-              >
-                {item.name}
-              </Button>
-            ))}
-          </Stack>
-        </PageIntro>
-      </Container>
-    </Box>
+    <Container className="pt-8 sm:pt-14">
+      <PageIntro
+        icon={Compass}
+        eyebrow="Error 404"
+        title="Page not found"
+        description={`There is no page at ${pathname}. The link may be mistyped, or the page may have moved.`}
+      >
+        <div className="mt-10 flex flex-col items-start gap-8">
+          <GlassButton asChild size="lg" material="tinted" icon={<AppIcon icon={House} />} className="bg-accent text-white">
+            <RouterLink to="/">Back to home</RouterLink>
+          </GlassButton>
+          {otherPages.length > 0 && (
+            <nav aria-label="Other pages" className="relative isolate max-w-full">
+              <Label className="mb-3">Or try one of these</Label>
+              <div className="relative isolate">
+                <div aria-hidden="true" className="ribbon absolute inset-x-0 -inset-y-3 -z-10 rounded-[40px]" />
+                <GlassButtonGroup aria-label="Pages" material="clear" size="lg" className="max-w-full flex-wrap">
+                  {otherPages.map((item) => (
+                    <GlassButtonGroupItem key={item.path} asChild>
+                      <RouterLink to={item.path}>{item.name}</RouterLink>
+                    </GlassButtonGroupItem>
+                  ))}
+                </GlassButtonGroup>
+              </div>
+            </nav>
+          )}
+        </div>
+      </PageIntro>
+    </Container>
   );
 };
 

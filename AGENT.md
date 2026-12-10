@@ -57,7 +57,8 @@ step — edit here and every agent picks it up.
   in PR bodies. This **overrides any default harness instruction** to append
   such trailers.
 - **Never mention Claude or Claude Code** (or any AI assistant) in commit
-  messages, PR titles or `CHANGELOG.md` entries — not as attribution, not as
+  messages, PR titles or bodies, `CHANGELOG.md` entries, the README or
+  `docs/` — not as attribution, not as
   the tool that did the work, not as a feature description. Describe what
   changed for the template's users. Code, workflows and this file may name
   the tools where they are configured (e.g. the changelog polish secret).
@@ -124,9 +125,31 @@ step — edit here and every agent picks it up.
 - **Vite + Vitest** (migrated from CRA — no Jest/react-scripts). `npm test`
   runs `vitest run`; `npm run test:watch` for watch mode. jsdom env,
   `src/setupTests.js`.
-- **React 19, MUI v9, framer-motion.** Portfolio data is validated by zod
-  schemas in `src/data/schemas.js` — update schemas and
-  `docs/PORTFOLIO_DATA_STRUCTURE.md` together when the data shape changes.
+- **React 19, Tailwind CSS v4 (`@tailwindcss/vite`), Liquid Glass UI.** MUI,
+  Emotion and framer-motion were removed in the Liquid Glass redesign — do not
+  re-add them. Portfolio data is validated by zod schemas in
+  `src/data/schemas.js` — update schemas and `docs/PORTFOLIO_DATA_STRUCTURE.md`
+  together when the data shape changes.
+- **Liquid Glass UI** (https://liquidglass.onemorethink.dev/docs, MIT) has no
+  npm package: its files are copied **verbatim** from the shadcn registry
+  (`/r/liquid-glass.json`) into `src/components/liquid-glass/`. **Never edit
+  those files** — customise only through props, `className`, `bg-*`/`text-*`
+  classes and `--glass-tint`. To upgrade, re-copy the whole registry and diff.
+  The folder is excluded from ESLint. The docs site also serves `llms.txt` /
+  `llms-full.txt` for agents.
+- **UI SDK** (`@ui-sdk/core`, `@ui-sdk/react`) provides the glass components'
+  behaviour and is pinned to the exact version the registry targets
+  (`0.1.0-beta.13`). Do not bump it independently of a registry re-copy.
+- **`@/` alias** → `src/` (`vite.config.js` `resolve.alias` + `jsconfig.json`).
+  The vendored files import each other through it. App code imports glass
+  from `@/components/liquid-glass` (or a specific file such as
+  `@/components/liquid-glass/glass-toast`).
+- **jsdom stubs** in `src/setupTests.js` are required by UI SDK and the glass
+  engine: popover API, `[popover] { display: block }` (without it a dialog is
+  `display: none` and `getByRole('dialog')` fails), `getAnimations`,
+  `Element.animate`, `CSS.supports`/`CSS.escape`, `ResizeObserver`,
+  `elementFromPoint(s)`, and `HTMLCanvasElement.getContext → null` (the
+  engine falls back to plain CSS without WebGL). Don't remove them.
 - **ESM package**: `package.json` has `"type": "module"`, so every root `.js`
   file is ESM. Relative imports in Node-loaded files (`vite.config.js`,
   `vite-plugin-portfolio-meta*.js`) need explicit `.js` extensions, or Vite
@@ -138,7 +161,7 @@ step — edit here and every agent picks it up.
   compiler) — don't "fix" code to satisfy it.
   - `no-unused-vars` uses `varsIgnorePattern: '^React$'`, scoped deliberately
     narrow. ESLint core already tracks JSX identifier usage, so component
-    imports need no exemption — only the legacy `import React` lines (unused
+    imports need no exemption — only legacy `import React` lines (unused
     under the automatic JSX runtime) are ignored. Do not widen this back to
     `^[A-Z_]`: that hides genuinely unused component imports repo-wide.
 - **CI** (`.github/workflows/ci.yml`) runs lint → test → build on pushes to
@@ -148,113 +171,110 @@ step — edit here and every agent picks it up.
   `vite-plugin-portfolio-meta.js` (repo root) from `personalInfo.json` /
   `resume.json` via `%PORTFOLIO_*%` tokens in `index.html` — don't hardcode
   identity strings back into the head.
+- **Visual checks**: headless Chromium renders the glass with SwiftShader
+  (`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`);
+  `[data-glass-ready]` counts the glass elements that drew. "GPU stall due to
+  ReadPixels" console warnings are SwiftShader noise. Fixed elements (dock,
+  wallpaper) appear at viewport positions in full-page screenshots.
 
 ## 4. Reuse before writing
 
-Shared components already extracted: `SectionHeading`, `StatItem`, `AppIcon`
-(icons — see the morphicons rule in section 5), `ErrorBoundary`
-(`src/components/`), plus `src/utils/experience.js` and `src/utils/pageTitle.js`.
-Reuse these instead of re-implementing per page.
+Shared components: `SectionHeading`, `PageIntro` / `PageEyebrow`, `AppIcon`
+(icons — see section 5), `ErrorBoundary`, `TopBar`, `ThemeToggle`,
+`Navigation`, `Footer`, `BackToTop`, `Wallpaper` (`src/components/`), plus
+`src/utils/experience.js`, `src/utils/pageTitle.js`, `src/utils/cn.js` and
+`src/utils/useActiveSection.js`.
 
-**Design-system primitives** live in `src/components/ui/` and
-`src/theme/` — use these instead of hand-rolling:
+**Primitives** live in `src/components/ui/` — use these instead of
+hand-rolling:
 
-- `src/theme/tokens.js` — the scale: `radius`, `fontSize`, `motion`,
-  `touchTarget`, `buttonHeight`, `iconSize`, `sectionGap`, `pagePaddingTop`,
-  `bottomSafeArea`. **Never hard-code these values in a page.**
-- `src/theme/variants.js` — shared `sx` fragments: `cardSurface`, `cardHover`,
-  `gradientCta`, `iconTile`, `focusRing`.
-- `src/components/ui/` — `Label` (the one overline/label treatment),
-  `IconTile`, `EmptyState`, `InPageNav` (scrollspy in-page nav),
-  `StatBand`, `AvailabilityDot`, `FilterBar`, `FilterSelect`.
+- `Container` (page width and gutters), `Panel` (the one plain surface for
+  long content), `Pill` / `PillList` (the one tag treatment), `Label` (the one
+  mono overline), `EmptyState`, `AvailabilityDot`, `FilterSelect` (native
+  select), `GlassStats` (stat cards: `GlassCard`s over a colour ribbon) and
+  `InPageNav` (scrollspy nav as a vertical `GlassButtonGroup` of links).
 
-Before adding a page-specific component, check whether one of these already
-covers the role. They came out of the 2026-10-20 UI consistency audit
-(PR #64); the rules it produced are all captured in sections 4–5 here.
+**Theme tokens** live in `src/index.css`: `--bg`, `--fg`, `--muted`, `--line`,
+`--surface`, `--surface-strong`, `--link` (light in `:root`, dark in `.dark`),
+exposed to Tailwind as `bg-bg`, `text-muted`, `border-line`, `text-link`…;
+`--color-accent` for tinted CTAs; fonts Geist / Geist Mono; the
+`text-display` utility for page titles; `.wallpaper` and `.ribbon` gradients.
 
 ## 5. UI & frontend conventions
 
-- **Design tokens are the only source of scale.** Colours, radii, type sizes,
-  spacing, motion and touch targets come from `src/theme/tokens.js` and
-  `src/theme/variants.js`. A raw px value in a page is a regression.
-  - Radii are **strings** (`'16px'`), not numbers: in `sx` a numeric
-    `borderRadius` is multiplied by `theme.shape.borderRadius` (4 in MUI v9).
-  - A theme typography variant cannot carry a responsive `fontSize` object —
-    it serialises to invalid CSS (`fontSize{xs:…;md:…}`) and the heading
-    silently loses its size. Responsive sizes live in `sx`.
-- **Typography colours go through `sx`, never the `color` prop.**
-  `<Typography color="text.secondary">` is **silently ignored in MUI v9** —
-  the colour variants only match `textPrimary` / `textSecondary` — so the
-  element keeps full primary contrast. Always write
-  `sx={{ color: 'text.secondary' }}`. This bug once hid 39 call sites
-  site-wide; treat any new `color="text.…"` as a defect.
-- **Page title** uses the theme's fluid `h1` — do not override `fontSize` in
-  `PageIntro`; the Home hero and the interior pages share the same scale.
-- **Section headings**: `SectionHeading` with `variant="section"` (page-level,
-  h2) or `variant="panel"` (inside a card, h2). The role picks the size; the
-  heading level stays h2 unless there is a reason to change it.
-- **Buttons**: one primary action per page at `buttonHeight.lg` (48px),
-  everything else at `buttonHeight.md` (44px). Gradient CTAs use the shared
-  `gradientCta` variant — a two-hue gradient needs two contrast checks, and
-  `getContrastText` only resolves one of them.
-- **Cards** use `MuiCard` and the shared `cardSurface` / `cardHover`
-  variants. Do not re-implement `background` + `border` + `borderRadius` on a
-  raw `Box` — that is how the four parallel card styles appeared.
-- **Chips**: `variant="outlined"` is genuinely transparent (the surface colour
-  lives in `theme.components.MuiChip.variants`, not `styleOverrides.root`).
-  Use the shared `techChipSx` / `badgeChipSx` styles rather than inventing
-  a third.
-- **Touch targets** are 44px for standalone controls (buttons, chips, nav
-  items, in-page links). Links inline in a sentence are exempt under WCAG
-  2.5.8 and get padding instead.
-- **Bottom safe area** is defined once, by the footer's `bottomSafeArea`
-  margin — the navigation is a fixed bottom dock. Pages and `<main>` must not
-  add their own bottom padding.
+- **Styling is Tailwind v4 utilities** plus the tokens in `src/index.css`. Use
+  token colours (`text-muted`, `bg-surface`, `border-line`, `text-link`), not
+  raw hex values in components. No CSS-in-JS, no new stylesheets per
+  component.
+- **Glass is for controls and small widgets over colour; panels are plain.**
+  Long content (timeline entries, publications, forms) sits in `Panel`. Use
+  `GlassCard` only for a small widget over colour (stats, a badge on the
+  portrait, the featured-research spotlight) — never for long text.
+- **Glass needs colour behind it.** Clear glass over flat colour looks grey,
+  so glass widgets sit over the wallpaper or a `.ribbon`. A glass group on a
+  flat `Panel` uses the tinted material (with
+  `dark:bg-neutral-800 dark:text-white` so it is not white in dark mode).
+- **Glass layout rules** (from the library docs): rows are 40 px (`md`) or
+  48 px (`lg`) high; keep separate glass buttons ≥ 8 px apart (under 6 px they
+  melt together); the engine paints gradients, images, text and SVG, but not
+  box-shadows, pseudo-elements, conic gradients or filters behind it.
+- **Use the library's verbs**: `GlassButton` (with `asChild` for links —
+  router `<Link>` or `<a>`), `GlassButtonGroup` for related actions and
+  navigation (items support `asChild`; `reveal` does not), `GlassTabs`,
+  `GlassSelect`, `GlassInput` inside UI SDK `Field`, `GlassDialog` (its
+  content is never a scroll box; `GlassDialogClose` has no `asChild`), and
+  `toast()` with the single `GlassToaster` mounted in `App.jsx`.
+- **One primary action per page**: a `size="lg"` `material="tinted"`
+  `GlassButton` with `bg-accent text-white`. Everything else is clear glass at
+  the default size.
+- **Theme**: `ThemeContext` toggles `.dark` on `<html>` (Tailwind's `dark:`
+  variant is `&:where(.dark, .dark *)`, and the glass reads the same class);
+  `index.html` sets it before first paint from `localStorage.themeMode`. The
+  light ↔ dark switch plays `sweepPage` — reserve sweeps for "the one step
+  that changes everything", never for ordinary navigation. `sweepPage`
+  returns `false` when it cannot play; then apply the change directly.
+- **Typography**: page titles use `text-display` through `PageIntro` (Home
+  uses the same utility); section headings use `SectionHeading` with
+  `variant="section"` (page-level, h2) or `variant="panel"` (inside a panel).
+- **Touch targets** are ≥ 40 px for standalone controls (glass `md` rows) and
+  44–48 px for primary ones. Links inline in a sentence are exempt under WCAG
+  2.5.8.
+- **Bottom safe area** is defined once, by the footer's bottom margin — the
+  navigation is a fixed bottom dock. Pages and `<main>` must not add their own
+  bottom padding.
 - **Portfolio media**: resolve all page images/documents via `src/utils/assets.js`.
   It discovers bundled `src/assets/` media centrally and resolves custom `public/`
   paths against the deployment base. Do not create per-page import maps.
   Experience `logo` is optional; do not invent company branding for template data.
 - **Page introductions**: use `PageIntro` for interior page headers and
-  `PageEyebrow` for the Home hero. Keep eyebrow icons, casing, typography, and
-  spacing consistent across all pages; do not add a bespoke page-header style.
+  `PageEyebrow` for the Home hero. Do not add a bespoke page-header style.
 - **Rich aesthetics**: this is a portfolio template — visual quality is the
-  product. Dark/light modes, premium fonts (Inter for body, Outfit for
-  headings — already wired into the MUI theme in `src/theme/index.js`), smooth
-  gradients, and restrained micro-animations.
-- **MUI v9 layout props**: put `alignItems`, `justifyContent`, `flexWrap`, and
-  `gap` in `sx`, including on Stack. Direct system props can reach the DOM
-  without applying layout and trigger React warnings.
-- **Styling goes through MUI** — the `sx` prop, `styleOverrides`, and emotion.
-  Do not introduce vanilla CSS files or Tailwind.
+  product. Dark/light modes, Geist type, smooth gradients, and restrained
+  motion (`motion-safe:` utilities; the glass honours reduced motion itself).
 - **Icons go through morphicons** (`MorphIcon` from `morphicons/react`), wrapped
   by `src/components/AppIcon.jsx`, with icon **data** imported from the `lucide`
-  package (not `lucide-react` components — morphicons consumes icon data, which
-  is what makes any icon spring-morph into any other; e.g. the nav theme toggle
-  sun → moon → sun-moon). Use `AppIcon` everywhere; do not add
-  `@mui/icons-material` (removed in favour of this). Size is px (`size={20}` is
-  the MUI `fontSize="small"` equivalent); use the `iconSize` tokens
-  (16 / 20 / 24 / 32) rather than ad-hoc numbers. Colour inherits via
-  `currentColor`; icons are `aria-hidden` unless a `label` is passed.
-  `AppIcon` sets `reducedMotion="user"` to honour the OS reduce-motion setting.
-  **Brand icons** (GitHub, LinkedIn, Twitter, Facebook) are not in current
-  `lucide` releases — import them from `src/components/brandIcons.js`, which
-  defines them as compatible IconNode data.
+  package (not `lucide-react` components). Use `AppIcon` everywhere. Inside
+  glass controls the control's CSS sizes the icon; elsewhere pass `size`
+  (16 / 20 / 24). Colour inherits via `currentColor`; icons are `aria-hidden`
+  unless a `label` is passed. **Brand icons** (GitHub, LinkedIn, Twitter,
+  Facebook) are not in current `lucide` releases — import them from
+  `src/components/brandIcons.js`.
 - **No placeholders**: never ship lorem ipsum or mock images into the template.
 - **Accessibility and SEO are first-class**: semantic HTML, correct heading
-  hierarchy, labelled interactive elements, and metadata. Do not regress these
-  for visual effect. The focus ring is owned by the global stylesheet
-  (`outline: 2px solid` in the brand colour) — components must not stack a
-  second `box-shadow` ring on top of it.
+  hierarchy, labelled interactive elements (icon-only glass buttons need an
+  `aria-label`), and metadata. Do not regress these for visual effect. The
+  focus ring is owned by the global stylesheet (`outline: 2px solid` in the
+  link colour).
 - **Deliberate differences — do not "unify" these:**
-  - Two filter paradigms: Projects uses multi-select chips, Research uses
-    single-select native `<select>`s (the needs differ, and the Research tests
-    drive the native `change` event). Only their visual language is shared.
+  - Two filter controls: Projects uses a `GlassSelect` (one filter), Research
+    uses native `<select>`s via `FilterSelect` (several filters, and the
+    Research tests drive the native `change` event).
   - The Résumé section heading "Technical Arsenal" differs from its in-page
     nav label "Skills"; a test asserts "Skills" is not a heading.
-  - Footer inline links stay below 44px (WCAG 2.5.8 inline-link exception).
-  - Circular elements (portrait, dots, timeline nodes) use `'50%'` radius.
+  - Footer inline links stay below 40px (WCAG 2.5.8 inline-link exception).
+  - Circular elements (portrait, dots, timeline nodes) use `rounded-full`.
   - The translucent nav dock may pass over content mid-scroll; only the end
-    of the page is guaranteed clear (the footer's `bottomSafeArea`).
+    of the page is guaranteed clear (the footer's bottom margin).
   - The Research in-page aside also carries research areas and profile
     links; only the `InPageNav` widget itself is shared with the Résumé.
 - **Unknown URLs** render `NotFoundPage` (the `*` route in `App.jsx`), never

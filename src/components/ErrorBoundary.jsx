@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 
 // Catches render-time errors (including the boot-time zod validation in App and
 // unknown-component lookups in navigation.json) and shows the message instead of
-// a blank white screen. Plain inline styles so it works even if MUI/theme fails.
+// a blank white screen. Plain inline styles so it works even if the stylesheet fails.
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -25,7 +25,7 @@ class ErrorBoundary extends React.Component {
     return (
       <div style={{
         minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: 24, fontFamily: 'Inter, system-ui, sans-serif', textAlign: 'center',
+        padding: 24, fontFamily: 'Geist, system-ui, sans-serif', textAlign: 'center',
       }}>
         <div style={{ maxWidth: 560 }}>
           <h1 style={{ fontSize: '1.5rem', marginBottom: 8 }}>Something went wrong</h1>

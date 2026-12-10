@@ -1,33 +1,152 @@
-/* Fonts are linked from index.html, not @import-ed here — an @import inside the
+/* The one stylesheet. Everything else is Tailwind classes in components.
+
+   Fonts are linked from index.html, not @import-ed here — an @import inside the
    bundled CSS is invisible to the preload scanner and serialises the request
-   chain behind the JS bundle.
+   chain behind the JS bundle. */
 
-   The font stack itself lives in the MUI theme (src/theme/index.js). Keeping
-   a second copy here meant the two fallbacks could drift apart, so the body
-   rule only handles the margins and font smoothing. */
+@import 'tailwindcss';
 
-html {
-  overflow-y: scroll;
-  scroll-behavior: smooth;
+/* Dark mode is a class on <html>, set by ThemeContext (and by the pre-paint
+   script in index.html). Liquid Glass reads the same class. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens. Semantic colours switch with the theme, so components write
+   `text-muted` once instead of a light/dark pair. Change the look here.
+   --------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --bg: #f4f5fa;
+  --fg: #0b0c12;
+  --muted: #4a5063;
+  --line: rgb(15 23 42 / 0.1);
+  --surface: rgb(255 255 255 / 0.7);
+  --surface-strong: rgb(255 255 255 / 0.92);
+  --link: #4338ca;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+.dark {
+  color-scheme: dark;
+  --bg: #07080d;
+  --fg: #f1f2f6;
+  --muted: #a4a9ba;
+  --line: rgb(255 255 255 / 0.1);
+  --surface: rgb(22 24 34 / 0.62);
+  --surface-strong: rgb(22 24 34 / 0.9);
+  --link: #a5b4fc;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-link: var(--link);
+}
+
+@theme {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* The page's one tinted main action. White text on it is above 6:1. */
+  --color-accent: #4f46e5;
+
+  --animate-enter: enter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
 
-::-webkit-scrollbar {
-  width: 8px;
+@layer base {
+  html {
+    overflow-y: scroll;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* One focus ring for the whole site. Components must not stack a second
+     box-shadow ring on top of it. */
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(99 102 241 / 0.3);
+  }
 }
 
-body {
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* ---------------------------------------------------------------------------
+   The wallpaper: the colour every clear glass control bends. Radial and linear
+   gradients only — the glass paints those, but not conic gradients, filters,
+   masks or pseudo-elements. Fixed, so a control always has colour behind it.
+   --------------------------------------------------------------------------- */
+.wallpaper {
+  background:
+    radial-gradient(42rem 34rem at 6% 10%, rgb(45 212 191 / 0.5), transparent 70%),
+    radial-gradient(46rem 36rem at 94% 6%, rgb(129 140 248 / 0.55), transparent 70%),
+    radial-gradient(40rem 40rem at 82% 82%, rgb(244 114 182 / 0.42), transparent 70%),
+    radial-gradient(38rem 30rem at 14% 92%, rgb(251 191 36 / 0.34), transparent 70%),
+    linear-gradient(to right, rgb(15 23 42 / 0.045) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(to bottom, rgb(15 23 42 / 0.045) 1px, transparent 1px) 0 0 / 56px 56px,
+    var(--bg);
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+.dark .wallpaper {
+  background:
+    radial-gradient(42rem 34rem at 6% 10%, rgb(20 184 166 / 0.3), transparent 70%),
+    radial-gradient(46rem 36rem at 94% 6%, rgb(99 102 241 / 0.36), transparent 70%),
+    radial-gradient(40rem 40rem at 82% 82%, rgb(217 70 239 / 0.24), transparent 70%),
+    radial-gradient(38rem 30rem at 14% 92%, rgb(245 158 11 / 0.14), transparent 70%),
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 56px 56px,
+    var(--bg);
+}
+
+/* A band of colour that sits behind a row of glass widgets (stats, status), so
+   their frost has something to bend even where the wallpaper is pale. */
+.ribbon {
+  background:
+    radial-gradient(60% 140% at 0% 50%, rgb(45 212 191 / 0.75), transparent 70%),
+    radial-gradient(50% 140% at 50% 50%, rgb(99 102 241 / 0.7), transparent 72%),
+    radial-gradient(60% 140% at 100% 50%, rgb(236 72 153 / 0.65), transparent 70%);
+}
+
+.dark .ribbon {
+  background:
+    radial-gradient(60% 140% at 0% 50%, rgb(20 184 166 / 0.55), transparent 70%),
+    radial-gradient(50% 140% at 50% 50%, rgb(99 102 241 / 0.6), transparent 72%),
+    radial-gradient(60% 140% at 100% 50%, rgb(217 70 239 / 0.45), transparent 70%);
+}
+
+/* The page title scale, shared by the Home hero and every interior h1. */
+@utility text-display {
+  font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }

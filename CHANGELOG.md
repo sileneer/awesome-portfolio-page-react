@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **The whole UI is rebuilt on [Liquid Glass UI](https://liquidglass.onemorethink.dev/docs)**
+  (WebGL glass components, vendored verbatim into `src/components/liquid-glass/`)
+  on **Tailwind CSS v4**. Material-UI, Emotion and Framer Motion are removed.
+- Every page is redesigned: a glass bottom dock and in-page navigators
+  (`GlassButtonGroup`), glass call-to-action buttons, `GlassCard` stat cards over
+  colour ribbons, `GlassTabs` skill categories, a `GlassSelect` project filter, a
+  `GlassDialog` project gallery, toast confirmations for copied contact details,
+  a mailto message composer, and a featured-research spotlight.
+- Switching between light and dark mode now turns the page behind a wave of
+  colour (`sweepPage`); the theme is applied as a `.dark` class before first paint.
+- New top bar with the brand mark and theme toggle, a back-to-top button, and a
+  soft gradient wallpaper. Fonts are now Geist and Geist Mono.
+- The design-system layer moved from `src/theme/` (MUI theme, tokens, `sx`
+  variants) to colour tokens in `src/index.css` plus Tailwind primitives in
+  `src/components/ui/` (`Container`, `Panel`, `Pill`, `Label`, `GlassStats`,
+  `InPageNav`, `FilterSelect`, `EmptyState`, `AvailabilityDot`). `StatItem`,
+  `IconTile`, `StatBand` and `FilterBar` are gone.
+- Adds the `@/` import alias (Vite + `jsconfig.json`), UI SDK
+  (`@ui-sdk/core`, `@ui-sdk/react`, pinned) and jsdom stubs for UI SDK, canvas
+  and the Web Animations API in `src/setupTests.js`.
+
 ## [2.4.0] - 2026-12-10
 
 ### Added

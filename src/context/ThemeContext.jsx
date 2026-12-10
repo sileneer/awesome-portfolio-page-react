@@ -15,7 +15,7 @@
  * the user picks 'system' again.
  */
 
-import React, { createContext, useState, useMemo, useEffect, useCallback } from 'react';
+import React, { createContext, useState, useMemo, useEffect, useLayoutEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 
 const STORAGE_KEY = 'themeMode';
@@ -59,6 +59,15 @@ export const ThemeContextProvider = ({ children }) => {
   }, []);
 
   const mode = preference === 'system' ? systemMode : preference;
+
+  // The rendered mode is a class on <html>: Tailwind's `dark:` variant and
+  // Liquid Glass both read it. A layout effect, so a `flushSync` theme change
+  // (the theme toggle's page sweep) lands inside the same view transition.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('dark', mode === 'dark');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', mode === 'dark' ? '#07080d' : '#f4f5fa');
+  }, [mode]);
 
   const setPreference = useCallback((next) => {
     if (!VALID_PREFERENCES.has(next)) return;

@@ -1,323 +1,100 @@
-import React, { useMemo } from 'react';
-import { Container, Typography, Box, Button, Avatar, Grid, Card, useTheme, Stack } from '@mui/material';
-import { alpha } from '@mui/material/styles';
-import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion';
-import { Briefcase, FolderOpen, Lightbulb, Sparkles } from 'lucide';
+import { useMemo } from 'react';
+import { Briefcase, FolderOpen, Lightbulb, MapPin, Sparkles } from 'lucide';
+import { GlassButton, GlassCard } from '@/components/liquid-glass';
 import { Github, Linkedin } from '../brandIcons';
 import AppIcon from '../AppIcon';
 import ResearchPreview from '../ResearchPreview';
 import { PageEyebrow } from '../PageIntro';
-import Label from '../ui/Label';
+import Container from '../ui/Container';
+import GlassStats from '../ui/GlassStats';
 import AvailabilityDot from '../ui/AvailabilityDot';
 import { yearsOfExperience } from '../../utils/experience';
 import { resolveAsset } from '../../utils/assets';
-import { cardSurface, cardHover, gradientCta } from '../../theme/variants';
-import { radius, fontSize, iconSize, buttonHeight } from '../../theme/tokens';
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: 'spring',
-      stiffness: 80,
-      damping: 15,
-      delay: i * 0.1,
-    },
-  }),
-};
+const withPlus = (n) => `${n}${n > 0 ? '+' : ''}`;
+
+// The portrait, with a small glass status widget over its edge: the card's rim
+// bends the photo behind it — clear glass over imagery, where the bend shows.
+const Portrait = ({ photo, name, location }) => (
+  <div className="relative mx-auto w-full max-w-[24rem] motion-safe:animate-enter [animation-delay:120ms] lg:max-w-none">
+    <div aria-hidden="true" className="absolute -inset-6 rounded-full bg-[radial-gradient(closest-side,rgb(99_102_241/0.35),transparent)]" />
+    <img
+      src={photo}
+      alt={`Portrait of ${name}`}
+      width={480}
+      height={480}
+      className="relative aspect-square w-full rounded-full border-[6px] border-white/70 object-cover shadow-[0_30px_80px_-30px_rgb(15_23_42/0.6)] dark:border-white/10"
+    />
+    <GlassCard className="absolute bottom-[6%] -left-2 flex items-center gap-3 rounded-[24px] px-4 py-3.5 sm:-left-8">
+      <AvailabilityDot />
+      <div className="min-w-0">
+        <p className="text-sm leading-tight font-semibold">Available for work</p>
+        {location && (
+          <p className="mt-1 flex items-center gap-1 text-xs font-medium opacity-70">
+            <AppIcon icon={MapPin} size={12} /> {location}
+          </p>
+        )}
+      </div>
+    </GlassCard>
+  </div>
+);
 
 const HomePage = ({ data }) => {
-  const theme = useTheme();
-
   const personalInfo = data?.personalInfo ?? {};
-  const name = personalInfo?.name ?? 'Your Name';
-  const title = personalInfo?.title ?? '';
-  const bio = personalInfo?.bio ?? '';
-  const linkedin = personalInfo?.linkedin ?? '';
-  const github = personalInfo?.github ?? '';
-  const rawPhoto = personalInfo?.photo ?? '';
-  const photo = resolveAsset(rawPhoto || '/profile_photo.jpg');
+  const name = personalInfo.name ?? 'Your Name';
+  const photo = resolveAsset(personalInfo.photo || '/profile_photo.jpg');
+  const { linkedin, github } = personalInfo;
 
-  const yearsExperience = useMemo(() => yearsOfExperience(data?.resume?.experience), [data?.resume?.experience]);
+  const years = useMemo(() => yearsOfExperience(data?.resume?.experience), [data?.resume?.experience]);
   const skillsCount = Array.isArray(data?.resume?.skills) ? data.resume.skills.length : 0;
   const projectsCount = Array.isArray(data?.projects) ? data.projects.length : 0;
 
-  const withPlus = (n) => `${n}${n > 0 ? '+' : ''}`;
-
-  const stats = useMemo(() => [
-    {
-      value: withPlus(yearsExperience),
-      label: 'Years Experience',
-      icon: Briefcase,
-      color: theme.palette.primary.main,
-    },
-    {
-      value: withPlus(projectsCount),
-      label: 'Projects Completed',
-      icon: FolderOpen,
-      color: theme.palette.secondary.main,
-    },
-    {
-      value: withPlus(skillsCount),
-      label: 'Technologies Mastered',
-      icon: Lightbulb,
-      color: theme.palette.primary.main,
-    },
-  ], [yearsExperience, projectsCount, skillsCount, theme]);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.2, delayChildren: 0.1 } },
-  };
-
-  const textVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: { y: 0, opacity: 1, transition: { type: 'spring', stiffness: 100 } },
-  };
-
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const mouseXSpring = useSpring(x, { stiffness: 150, damping: 20 });
-  const mouseYSpring = useSpring(y, { stiffness: 150, damping: 20 });
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ['8deg', '-8deg']);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ['-8deg', '8deg']);
-
-  const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    x.set(mouseX / rect.width - 0.5);
-    y.set(mouseY / rect.height - 0.5);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
+  const stats = [
+    { value: withPlus(years), label: 'Years experience', icon: Briefcase },
+    { value: withPlus(projectsCount), label: 'Projects completed', icon: FolderOpen },
+    { value: withPlus(skillsCount), label: 'Technologies', icon: Lightbulb },
+  ];
+  const researchPath = data?.navigation?.menuItems?.find((item) => item.component === 'ResearchPage')?.path;
 
   return (
-    <Box>
-      <Box sx={{
-        minHeight: '100dvh',
-        overflowX: 'clip',
-        display: 'flex',
-        alignItems: 'center',
-        position: 'relative',
-        pt: { xs: 8, md: 0 },
-      }}>
-        <Container maxWidth="lg">
-          <Grid container spacing={{ xs: 6, md: 8 }} sx={{ alignItems: 'center' }}>
-
-            <Grid size={{ xs: 12, md: 7 }}>
-              <Box component={motion.div} variants={containerVariants} initial="hidden" animate="visible" sx={{ textAlign: { xs: 'center', md: 'left' } }}>
-                <motion.div variants={textVariants}>
-                  <Box sx={{ display: 'flex', justifyContent: { xs: 'center', md: 'flex-start' } }}>
-                    <PageEyebrow icon={Sparkles}>Hello & welcome</PageEyebrow>
-                  </Box>
-                </motion.div>
-
-                <motion.div variants={textVariants}>
-                  <Typography variant="h1" sx={{
-                    background: `linear-gradient(135deg, ${theme.palette.text.primary} 0%, ${theme.palette.primary.main} 100%)`,
-                    WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', mb: 2,
-                    textShadow: theme.palette.mode === 'dark' ? '0 2px 10px rgba(0,0,0,0.5)' : 'none',
-                  }}>
-                    I'm {name}
-                  </Typography>
-                </motion.div>
-
-                <motion.div variants={textVariants}>
-                  <Typography variant="h4" component="p" sx={{ color: 'secondary.light', mb: 4, fontWeight: 600 }}>
-                    {title}
-                  </Typography>
-                </motion.div>
-
-                <motion.div variants={textVariants}>
-                  <Typography variant="h6" component="p" sx={{ color: 'text.secondary', fontWeight: 400, fontSize: '1.2rem', mb: 6, maxWidth: 650, lineHeight: 1.8 }}>
-                    {bio}
-                  </Typography>
-                </motion.div>
-
-                <motion.div variants={textVariants}>
-                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} sx={{ justifyContent: { xs: 'center', md: 'flex-start' } }}>
-                    {linkedin && (
-                      <Button
-                        variant="contained"
-                        startIcon={<AppIcon icon={Linkedin} size={iconSize.control} />}
-                        href={linkedin}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Open LinkedIn profile in a new tab"
-                        sx={{
-                          ...gradientCta(theme),
-                          minHeight: buttonHeight.lg,
-                          py: 1, px: 4, fontSize: '1rem',
-                        }}
-                      >
-                        LinkedIn
-                      </Button>
-                    )}
-                    {github && (
-                      <Button
-                        variant="outlined"
-                        startIcon={<AppIcon icon={Github} size={iconSize.control} />}
-                        href={github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Open GitHub profile in a new tab"
-                        sx={{
-                          minHeight: buttonHeight.lg,
-                          py: 1, px: 4, fontSize: '1rem',
-                          borderColor: theme.palette.divider,
-                          color: theme.palette.text.primary,
-                          '&:hover': { borderColor: theme.palette.primary.main, color: theme.palette.primary.main },
-                        }}
-                      >
-                        GitHub
-                      </Button>
-                    )}
-                  </Stack>
-                </motion.div>
-              </Box>
-            </Grid>
-
-            <Grid size={{ xs: 12, md: 5 }} sx={{ display: 'flex', justifyContent: 'center', perspective: 1000 }}>
-              <Box
-                onMouseMove={handleMouseMove}
-                onMouseLeave={handleMouseLeave}
-                sx={{
-                  width: { xs: 300, md: 400 },
-                  height: { xs: 300, md: 400 },
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <motion.div
-                  style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.8, delay: 0.4 }}
-                >
-                  <motion.div
-                    animate={{ scale: [1, 1.05, 1], opacity: [0.3, 0.5, 0.3] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                    style={{
-                      position: 'absolute', inset: -40, borderRadius: '50%',
-                      background: `radial-gradient(circle, ${alpha(theme.palette.primary.main, 0.4)} 0%, transparent 70%)`,
-                      filter: 'blur(30px)', zIndex: -1, transform: 'translateZ(-50px)',
-                    }}
-                  />
-
-                  <Box sx={{
-                    position: 'absolute', top: 20, right: 0,
-                    display: 'flex', alignItems: 'center', gap: 1,
-                    background: theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.85)',
-                    px: 2, py: 1, borderRadius: radius.lg, backdropFilter: 'blur(10px)',
-                    border: `1px solid ${theme.palette.divider}`,
-                    zIndex: 2, transform: 'translateZ(50px)',
-                  }}>
-                    <AvailabilityDot size={10} />
-                    <Label component="span" color="text.primary">Available</Label>
-                  </Box>
-
-                  <Avatar
-                    src={photo}
-                    alt={`Portrait of ${name}`}
-                    sx={{
-                      width: { xs: 260, md: 340 },
-                      height: { xs: 260, md: 340 },
-                      // Primary-tinted ring ties the portrait into the palette
-                      // instead of a flat divider-coloured border.
-                      border: (t) => `4px solid ${alpha(t.palette.primary.main, 0.35)}`,
-                      boxShadow: (t) => `0 20px 40px rgba(0,0,0,0.3), 0 0 0 1px ${alpha(t.palette.primary.main, 0.15)}`,
-                    }}
-                  />
-                </motion.div>
-              </Box>
-            </Grid>
-
-          </Grid>
-        </Container>
-
-      </Box>
-
-      <Container maxWidth="lg" sx={{ mt: { xs: -4, md: -8 }, position: 'relative', zIndex: 10 }}>
-        <Grid container spacing={3} sx={{ alignItems: 'stretch' }}>
-          {stats.map((stat, i) => (
-            <Grid key={stat.label} size={{ xs: 12, md: 4 }}>
-              <Card
-                component={motion.div}
-                custom={i}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: '-100px' }}
-                variants={cardVariants}
-                sx={{
-                  ...cardSurface(theme),
-                  ...cardHover(theme, stat.color),
-                  p: { xs: 3, md: 4 },
-                  height: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  // The icon reacts to the whole card being hovered.
-                  '&:hover [data-stat-icon]': {
-                    transform: 'scale(1.1) rotate(5deg)',
-                    background: alpha(stat.color, 0.25),
-                    boxShadow: `0 0 20px ${alpha(stat.color, 0.4)}`,
-                  },
-                }}
-              >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, width: '100%' }}>
-                  <Box
-                    data-stat-icon
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      width: 56,
-                      height: 56,
-                      borderRadius: radius.md,
-                      background: alpha(stat.color, 0.1),
-                      color: stat.color,
-                      flexShrink: 0,
-                      border: `1px solid ${alpha(stat.color, 0.2)}`,
-                      boxShadow: `0 4px 12px ${alpha(stat.color, 0.05)}`,
-                      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                    }}
-                  >
-                    <AppIcon icon={stat.icon} size={iconSize.tile} />
-                  </Box>
-                  <Box>
-                    <Typography
-                      component="p"
-                      sx={{
-                        fontFamily: '"Outfit", sans-serif',
-                        fontWeight: 900,
-                        fontSize: fontSize.display,
-                        background: `linear-gradient(135deg, ${stat.color} 0%, ${alpha(stat.color, 0.85)} 100%)`,
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        textShadow: theme.palette.mode === 'dark' ? `0 0 25px ${alpha(stat.color, 0.25)}` : 'none',
-                        lineHeight: 1.1,
-                        mb: 0.5,
-                      }}
-                    >
-                      {stat.value}
-                    </Typography>
-                    <Label component="p" color="text.primary" sx={{ opacity: 0.9 }}>{stat.label}</Label>
-                  </Box>
-                </Box>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
+    <>
+      <Container className="pt-6 sm:pt-14">
+        <div className="grid items-center gap-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-20">
+          <div className="text-center lg:text-left">
+            <PageEyebrow icon={Sparkles} className="justify-center lg:justify-start">Hello &amp; welcome</PageEyebrow>
+            <h1 className="mt-7 text-display">
+              I’m{' '}
+              <span className="bg-gradient-to-r from-teal-500 via-indigo-500 to-fuchsia-500 bg-clip-text text-transparent dark:from-teal-300 dark:via-indigo-300 dark:to-fuchsia-300">
+                {name}
+              </span>
+            </h1>
+            {personalInfo.title && <p className="mt-6 text-xl font-medium tracking-tight text-fg/85 sm:text-2xl">{personalInfo.title}</p>}
+            {personalInfo.bio && <p className="mx-auto mt-4 max-w-[54ch] text-lg leading-relaxed text-muted lg:mx-0">{personalInfo.bio}</p>}
+            {(linkedin || github) && (
+              <div className="mt-10 flex flex-wrap justify-center gap-3 lg:justify-start">
+                {linkedin && (
+                  <GlassButton asChild size="lg" material="tinted" iconPosition="start" icon={<AppIcon icon={Linkedin} />} className="bg-accent text-white">
+                    <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile in a new tab">LinkedIn</a>
+                  </GlassButton>
+                )}
+                {github && (
+                  <GlassButton asChild size="lg" iconPosition="start" icon={<AppIcon icon={Github} />}>
+                    <a href={github} target="_blank" rel="noopener noreferrer" aria-label="Open GitHub profile in a new tab">GitHub</a>
+                  </GlassButton>
+                )}
+              </div>
+            )}
+          </div>
+          <Portrait photo={photo} name={name} location={personalInfo.location} />
+        </div>
       </Container>
-      <ResearchPreview research={data?.research} path={data?.navigation?.menuItems?.find((item) => item.component === 'ResearchPage')?.path} />
-    </Box>
+
+      <Container className="mt-24 sm:mt-28">
+        <GlassStats items={stats} />
+      </Container>
+
+      <ResearchPreview research={data?.research} path={researchPath} />
+    </>
   );
 };
 

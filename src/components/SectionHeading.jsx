@@ -1,48 +1,35 @@
-import React from 'react';
-import { Stack, Typography, useTheme } from '@mui/material';
-import { motion } from 'framer-motion';
-import IconTile from './ui/IconTile';
-import { fontSize } from '../theme/tokens';
+import AppIcon from './AppIcon';
+import { cn } from '../utils/cn';
 
-// Shared section heading used across pages: an accented icon tile beside a
-// gradient-clipped heading. Renders a real <h2> (override via `component`) so
-// the page keeps a clean h1 → h2 → h3 outline.
-//
-// Two roles, one component:
-//   variant="section" — a page-level section (Résumé, Research)
-//   variant="panel"   — a sub-section inside a card (Contact columns)
-// The role picks the size from the shared type scale; the heading level is
-// always h2 unless `component` says otherwise.
-const VARIANTS = {
-  section: { fontSize: fontSize.sectionTitle, mb: 4 },
-  panel: { fontSize: fontSize.panelTitle, mb: 3 },
-};
-
-const SectionHeading = ({ icon: Icon, children, variant = 'section', component = 'h2' }) => {
-  const theme = useTheme();
-  const { fontSize, mb } = VARIANTS[variant] ?? VARIANTS.section;
+/**
+ * Section headings. `variant` picks the size for the role:
+ *   section — a page-level section (h2)
+ *   panel   — a heading inside a panel (h2 unless `as` says otherwise)
+ */
+const SectionHeading = ({ icon, children, variant = 'section', as: Tag = 'h2', id, className }) => {
+  const section = variant === 'section';
   return (
-    <Stack
-      component={motion.div}
-      direction="row"
-      spacing={1.5}
-      initial={{ opacity: 0, x: -16 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
-      sx={{ mb, alignItems: 'center' }}
-    >
-      {Icon && (
-        <IconTile icon={Icon} color={theme.palette.primary.main} size="sm" />
+    <Tag
+      id={id}
+      className={cn(
+        'flex items-center font-semibold tracking-tight text-fg',
+        section ? 'mb-8 gap-3.5 text-[1.75rem] leading-tight sm:text-[2rem]' : 'mb-5 gap-3 text-lg',
+        className,
       )}
-      <Typography variant="h3" component={component} sx={{
-        fontWeight: 800, fontSize,
-        background: `linear-gradient(135deg, ${theme.palette.text.primary} 0%, ${theme.palette.primary.main} 100%)`,
-        WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-      }}>
-        {children}
-      </Typography>
-    </Stack>
+    >
+      {icon && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'grid shrink-0 place-items-center rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-indigo-500/15 to-fuchsia-500/10 text-link',
+            section ? 'size-10' : 'size-8 rounded-xl',
+          )}
+        >
+          <AppIcon icon={icon} size={section ? 20 : 16} />
+        </span>
+      )}
+      <span className="min-w-0">{children}</span>
+    </Tag>
   );
 };
 

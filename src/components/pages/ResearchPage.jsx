@@ -1,48 +1,50 @@
-import React, { useState } from 'react';
-import { Box, Button, Chip, Container, Divider, Link, Stack, Typography, useTheme } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { Fragment, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Copy, FlaskConical, Sparkles } from 'lucide';
+import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator, GlassCard } from '@/components/liquid-glass';
 import AppIcon from '../AppIcon';
 import SectionHeading from '../SectionHeading';
 import PageIntro from '../PageIntro';
+import Container from '../ui/Container';
+import Panel from '../ui/Panel';
+import Pill, { PillList } from '../ui/Pill';
 import Label from '../ui/Label';
 import EmptyState from '../ui/EmptyState';
 import InPageNav from '../ui/InPageNav';
 import FilterSelect from '../ui/FilterSelect';
 import { resolveAsset } from '../../utils/assets';
 import { featuredResearch, sortedPublications, PUBLICATION_STATUSES, PROJECT_STATUSES, PUBLICATION_TYPES } from '../../utils/research';
-import { cardSurface } from '../../theme/variants';
-import { radius, iconSize, touchTarget, pagePaddingTop } from '../../theme/tokens';
 
 const RESOURCE_LABELS = { paper: 'Paper', doi: 'DOI', pdf: 'PDF', code: 'Code', dataset: 'Dataset', slides: 'Slides', project: 'Project page' };
 const EMPTY_FILTERS = { year: 'all', type: 'all', topic: 'all' };
 
-// Shared entrance choreography, matching the other pages.
-const staggerContainer = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
-const staggerItem = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
+/**
+ * An entry's resources — and, for a publication, its citation — as one
+ * GlassButtonGroup: related actions on the same thing share one body of glass.
+ * Tinted (white, a neutral in dark mode) because it sits on a flat panel,
+ * where clear glass would have nothing to bend. Renders nothing when empty.
+ */
+const Resources = ({ links = {}, title, onCopy }) => {
+  const entries = Object.entries(RESOURCE_LABELS).filter(([key]) => links[key]);
+  if (!entries.length && !onCopy) return null;
+  return (
+    <GlassButtonGroup aria-label={`Resources for ${title}`} className="max-w-full flex-wrap dark:bg-neutral-800 dark:text-white">
+      {entries.map(([key, label]) => (
+        <GlassButtonGroupItem key={key} asChild>
+          <a href={resolveAsset(links[key])} target="_blank" rel="noopener noreferrer" aria-label={`${label} for ${title} (opens in a new tab)`}>
+            {label}<AppIcon icon={ArrowUpRight} />
+          </a>
+        </GlassButtonGroupItem>
+      ))}
+      {onCopy && entries.length > 0 && <GlassButtonGroupSeparator />}
+      {onCopy && (
+        <GlassButtonGroupItem onClick={onCopy} aria-label={`Copy citation for ${title}`}>
+          <AppIcon icon={Copy} />Copy citation
+        </GlassButtonGroupItem>
+      )}
+    </GlassButtonGroup>
+  );
 };
-
-const Topics = ({ items = [] }) => items.length > 0 && (
-  <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1 }}>
-    {items.map((topic) => <Chip key={topic} size="small" label={topic} variant="outlined" sx={{ maxWidth: '100%', height: 'auto', '& .MuiChip-label': { whiteSpace: 'normal', py: 0.5 } }} />)}
-  </Stack>
-);
-
-const Resources = ({ links = {}, title }) => (
-  <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1 }}>
-    {Object.entries(RESOURCE_LABELS).filter(([key]) => links[key]).map(([key, label]) => (
-      <Button key={key} size="small" href={resolveAsset(links[key])} target="_blank" rel="noopener noreferrer"
-        aria-label={`${label} for ${title} (opens in a new tab)`}
-        endIcon={<AppIcon icon={ArrowUpRight} size={iconSize.inline} />} sx={{ minHeight: touchTarget, px: 1.25 }}>
-        {label}
-      </Button>
-    ))}
-  </Stack>
-);
 
 const PublicationEntry = ({ item }) => {
   const [copyMessage, setCopyMessage] = useState('');
@@ -55,69 +57,91 @@ const PublicationEntry = ({ item }) => {
     }
   };
   return (
-    <Box component="article" aria-labelledby={`publication-${item.id}`} sx={{ py: 3.5, '& + &': { borderTop: 1, borderColor: 'divider' } }}>
-      <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1, alignItems: 'center', mb: 1.5 }}>
-        <Label component="span">{PUBLICATION_TYPES[item.type]}</Label>
-        <Chip size="small" label={PUBLICATION_STATUSES[item.status]} variant="outlined"
-          color={item.status === 'published' ? 'primary' : 'default'} />
-      </Stack>
-      <Typography id={`publication-${item.id}`} tabIndex={-1} variant="h5" component="h4"
-        sx={{ fontWeight: 700, lineHeight: 1.35, mb: 1.5, scrollMarginTop: 32, overflowWrap: 'anywhere' }}>
+    <article aria-labelledby={`publication-${item.id}`} className="border-t border-line py-8 first:border-t-0 first:pt-0 last:pb-0">
+      <div className="mb-3 flex flex-wrap items-center gap-2.5">
+        <Label as="span">{PUBLICATION_TYPES[item.type]}</Label>
+        <Pill tone={item.status === 'published' ? 'success' : 'neutral'}>{PUBLICATION_STATUSES[item.status]}</Pill>
+      </div>
+      <h4 id={`publication-${item.id}`} tabIndex={-1} className="scroll-mt-8 text-xl leading-snug font-semibold tracking-tight outline-none">
         {item.title}
-      </Typography>
-      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
+      </h4>
+      <p className="mt-2 text-sm text-muted">
         {item.authors.map((author, i) => (
-          <React.Fragment key={`${author.name}-${i}`}>
+          <Fragment key={`${author.name}-${i}`}>
             {i > 0 && ', '}
-            {author.isOwner ? <Box component="strong" sx={{ color: 'text.primary' }}>{author.name}</Box> : author.name}
-          </React.Fragment>
+            {author.isOwner ? <strong className="font-semibold text-fg">{author.name}</strong> : author.name}
+          </Fragment>
         ))}
-      </Typography>
-      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>{[item.venue, item.year].filter(Boolean).join(' · ')}</Typography>
-      <Typography sx={{ color: 'text.secondary', lineHeight: 1.8, mb: 2 }}>{item.summary}</Typography>
-      <Topics items={item.topics} />
+      </p>
+      <p className="mt-1 text-sm text-muted">{[item.venue, item.year].filter(Boolean).join(' · ')}</p>
+      <p className="mt-4 leading-relaxed text-muted">{item.summary}</p>
+      <PillList items={item.topics} className="mt-4" label="Topics" />
       {item.abstract && (
-        <Box component="details" sx={{ mt: 2, '& summary': { cursor: 'pointer', color: 'primary.main', fontWeight: 600, minHeight: touchTarget, alignContent: 'center' } }}>
-          <Box component="summary" aria-label={`Read abstract for ${item.title}`}>Read abstract</Box>
-          <Typography sx={{ color: 'text.secondary', pt: 1, lineHeight: 1.85, whiteSpace: 'pre-line' }}>{item.abstract}</Typography>
-        </Box>
+        <details className="group mt-4">
+          <summary aria-label={`Read abstract for ${item.title}`} className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 font-medium text-link [&::-webkit-details-marker]:hidden">
+            <span>Read abstract</span>
+            <AppIcon icon={ArrowDown} size={15} className="transition-transform group-open:rotate-180" />
+          </summary>
+          <p className="mt-2 max-w-[70ch] leading-relaxed whitespace-pre-line text-muted">{item.abstract}</p>
+        </details>
       )}
-      <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1, alignItems: 'center', mt: 1 }}>
-        <Resources links={item.links} title={item.title} />
-        {item.bibtex && <Button size="small" onClick={copyCitation} startIcon={<AppIcon icon={Copy} size={iconSize.inline} />}
-          aria-label={`Copy citation for ${item.title}`} sx={{ minHeight: touchTarget }}>Copy citation</Button>}
-      </Stack>
-      {item.bibtex && <Typography role="status" variant="body2" sx={{ color: 'text.secondary', mt: copyMessage ? 1 : 0 }}>{copyMessage}</Typography>}
-      {copyMessage.startsWith('Could not') && <Box component="pre" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: '0.8rem', p: 2, bgcolor: 'action.hover', borderRadius: radius.sm }}>{item.bibtex}</Box>}
-    </Box>
+      <div className="mt-5"><Resources links={item.links} title={item.title} onCopy={item.bibtex ? copyCitation : undefined} /></div>
+      {item.bibtex && <p role="status" className="mt-2 text-sm text-muted empty:mt-0">{copyMessage}</p>}
+      {copyMessage.startsWith('Could not') && (
+        <pre className="mt-3 overflow-x-auto rounded-2xl bg-fg/5 p-4 font-mono text-xs whitespace-pre-wrap [overflow-wrap:anywhere]">{item.bibtex}</pre>
+      )}
+    </article>
   );
 };
 
-const ResearchProject = ({ item }) => {
-  const theme = useTheme();
+const ResearchProject = ({ item }) => (
+  <Panel as="article" aria-labelledby={`project-${item.id}`} className="min-w-0 p-6 sm:p-8">
+    <Pill tone={item.status === 'ongoing' ? 'accent' : 'neutral'}>{PROJECT_STATUSES[item.status]}</Pill>
+    <h3 id={`project-${item.id}`} tabIndex={-1} className="mt-4 scroll-mt-8 text-xl leading-snug font-semibold tracking-tight outline-none">{item.title}</h3>
+    {(item.institution || item.dates) && <p className="mt-1.5 text-sm text-muted">{[item.institution, item.dates].filter(Boolean).join(' · ')}</p>}
+    <p className="mt-4 leading-relaxed text-muted">{item.summary}</p>
+    {item.question && <p className="mt-4 leading-relaxed"><strong className="font-semibold">Research question. </strong>{item.question}</p>}
+    {item.contribution && <p className="mt-3 leading-relaxed text-muted"><strong className="font-semibold text-fg">My contribution. </strong>{item.contribution}</p>}
+    {item.collaborators?.length > 0 && <p className="mt-3 text-sm text-muted">With {item.collaborators.join(', ')}</p>}
+    <PillList items={item.topics} className="mt-5" label="Topics" />
+    <div className="mt-5"><Resources links={item.links} title={item.title} /></div>
+  </Panel>
+);
+
+// The featured entry: a GlassCard spotlight over a ribbon of colour.
+const FeaturedWork = ({ featured, onReveal }) => {
+  const { item, kind } = featured;
+  const statuses = kind === 'publication' ? PUBLICATION_STATUSES : PROJECT_STATUSES;
   return (
-    <Box component="article" aria-labelledby={`project-${item.id}`} sx={{ ...cardSurface(theme), p: { xs: 2.5, sm: 3 }, borderRadius: radius.lg, minWidth: 0 }}>
-      <Chip size="small" label={PROJECT_STATUSES[item.status]} color={item.status === 'ongoing' ? 'secondary' : 'default'} variant="outlined" sx={{ mb: 2 }} />
-      <Typography id={`project-${item.id}`} tabIndex={-1} variant="h5" component="h3" sx={{ fontWeight: 700, mb: 1.5, lineHeight: 1.4, scrollMarginTop: 32, overflowWrap: 'anywhere' }}>{item.title}</Typography>
-      {(item.institution || item.dates) && <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>{[item.institution, item.dates].filter(Boolean).join(' · ')}</Typography>}
-      <Typography sx={{ color: 'text.secondary', mb: 2, lineHeight: 1.8 }}>{item.summary}</Typography>
-      {item.question && <Typography sx={{ mb: 2 }}><Box component="strong">Research question. </Box>{item.question}</Typography>}
-      {item.contribution && <Typography sx={{ color: 'text.secondary', mb: 2 }}><Box component="strong" sx={{ color: 'text.primary' }}>My contribution. </Box>{item.contribution}</Typography>}
-      {item.collaborators?.length > 0 && <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>With {item.collaborators.join(', ')}</Typography>}
-      <Topics items={item.topics} />
-      <Box sx={{ mt: 1 }}><Resources links={item.links} title={item.title} /></Box>
-    </Box>
+    <section id="featured-work" aria-label="Featured work" className="relative isolate mb-24 scroll-mt-8">
+      <div aria-hidden="true" className="ribbon absolute -inset-x-2 -inset-y-4 -z-10 rounded-[48px] opacity-90" />
+      <GlassCard tint={0.78} className="rounded-[32px] p-7 sm:p-10">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.16em] uppercase opacity-80">
+            <AppIcon icon={Sparkles} size={14} /> Featured work
+          </h2>
+          <Pill tone="accent">{statuses[item.status]}</Pill>
+        </div>
+        <p className="mt-5 max-w-[30ch] text-[1.75rem] leading-tight font-semibold tracking-tight text-balance sm:text-[2rem]">{item.title}</p>
+        <p className="mt-4 max-w-[64ch] leading-relaxed opacity-80">{item.contribution ?? item.summary}</p>
+        <PillList items={item.topics} className="mt-5" label="Topics" />
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Resources links={item.links} title={item.title} />
+          <GlassButton onClick={onReveal} icon={<AppIcon icon={ArrowDown} />}>View full entry</GlassButton>
+        </div>
+      </GlassCard>
+    </section>
   );
 };
 
 const ResearchPage = ({ data }) => {
-  const theme = useTheme();
   const research = data?.research ?? { publications: [], projects: [] };
   const intro = research.introduction ?? {};
   const publications = sortedPublications(research);
   const projects = research.projects ?? [];
   const featured = featuredResearch(research);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+
   const years = [...new Set(publications.map((item) => item.year))];
   const types = [...new Set(publications.map((item) => item.type))];
   const topics = [...new Set(publications.flatMap((item) => item.topics ?? []))].sort();
@@ -134,6 +158,7 @@ const ResearchPage = ({ data }) => {
   ));
   const visibleYears = [...new Set(visible.map((item) => item.year))];
   const filtersActive = Object.values(filters).some((value) => value !== 'all');
+
   const revealFeatured = () => {
     setFilters(EMPTY_FILTERS);
     requestAnimationFrame(() => {
@@ -150,97 +175,96 @@ const ResearchPage = ({ data }) => {
   ];
 
   return (
-    <Box sx={{ pt: pagePaddingTop, overflowWrap: 'anywhere' }}>
-      <Container maxWidth="lg">
-        <PageIntro icon={BookOpen} eyebrow="Ideas & inquiry" title="Research & Publications"
-          description={intro.statement ?? 'Publications, research projects, and the questions behind them.'} />
+    <Container className="pt-8 [overflow-wrap:anywhere] sm:pt-14">
+      <PageIntro icon={BookOpen} eyebrow="Ideas & inquiry" title="Research & Publications"
+        description={intro.statement ?? 'Publications, research projects, and the questions behind them.'} />
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '220px minmax(0, 1fr)' }, gap: { xs: 5, md: 7 } }}>
-          <Box component="aside" aria-label="Research profile" sx={{ alignSelf: 'start', position: { md: 'sticky' }, top: 32 }}>
-            {intro.areas?.length > 0 && <Box sx={{ mb: 4 }}>
-              <Label component="h2" sx={{ display: 'block', mb: 2 }}>Research areas</Label>
-              <Topics items={intro.areas} />
-            </Box>}
-            {intro.profiles?.length > 0 && <Stack spacing={0.5} sx={{ mb: 4 }}>
-              {intro.profiles.map((profile) => <Link key={profile.url} href={profile.url} target="_blank" rel="noopener noreferrer"
-                aria-label={`${profile.label} (opens in a new tab)`} sx={{ display: 'flex', gap: 1, alignItems: 'center', minHeight: touchTarget, fontSize: '0.9rem' }}>
-                {profile.label}<AppIcon icon={ArrowUpRight} size={iconSize.inline} />
-              </Link>)}
-            </Stack>}
-            <Label component="p" sx={{ display: 'block' }}>On this page</Label>
-            <InPageNav items={navItems} ariaLabel="Research sections" sx={{ mt: 1 }} />
-          </Box>
+      <div className="grid gap-12 md:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
+        <aside aria-label="Research profile" className="flex flex-col gap-8 self-start md:sticky md:top-8">
+          {intro.areas?.length > 0 && (
+            <div>
+              <Label as="h2" className="mb-3">Research areas</Label>
+              <PillList items={intro.areas} tone="accent" label="Research areas" />
+            </div>
+          )}
+          {intro.profiles?.length > 0 && (
+            <ul className="flex flex-col">
+              {intro.profiles.map((profile) => (
+                <li key={profile.url}>
+                  <a href={profile.url} target="_blank" rel="noopener noreferrer" aria-label={`${profile.label} (opens in a new tab)`}
+                    className="inline-flex min-h-10 items-center gap-1.5 font-medium text-link underline-offset-4 hover:underline">
+                    {profile.label}<AppIcon icon={ArrowUpRight} size={15} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div>
+            <Label className="mb-3">On this page</Label>
+            <InPageNav items={navItems} ariaLabel="Research sections" />
+          </div>
+        </aside>
 
-          <Box sx={{ minWidth: 0 }}>
-            {featured && <Box component="section" id="featured-work" aria-label="Featured work" sx={{ scrollMarginTop: 32, p: { xs: 3, sm: 4 }, mb: 7, borderRadius: radius.lg, border: 1,
-              borderColor: alpha(theme.palette.primary.main, 0.35), background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.08)}, ${alpha(theme.palette.secondary.main, 0.06)})` }}>
-              <Label component="h2" color="primary.main" sx={{ display: 'block', mb: 2 }}>Featured work</Label>
-              <Typography variant="h4" component="p" sx={{ fontWeight: 700, lineHeight: 1.3, mb: 2 }}>{featured.item.title}</Typography>
-              <Chip size="small" variant="outlined" label={(featured.kind === 'publication' ? PUBLICATION_STATUSES : PROJECT_STATUSES)[featured.item.status]} sx={{ mb: 2 }} />
-              <Typography sx={{ color: 'text.secondary', lineHeight: 1.8, mb: 2 }}>{featured.item.contribution ?? featured.item.summary}</Typography>
-              <Topics items={featured.item.topics} />
-              <Resources links={featured.item.links} title={featured.item.title} />
-              <Button onClick={revealFeatured} endIcon={<AppIcon icon={ArrowDown} size={iconSize.inline} />} sx={{ mt: 1, minHeight: touchTarget }}>View full entry</Button>
-            </Box>}
+        <div className="min-w-0">
+          {featured && <FeaturedWork featured={featured} onReveal={revealFeatured} />}
 
-            <Box component="section" id="publications" aria-label="Publications" sx={{ scrollMarginTop: 32 }}>
-              <SectionHeading icon={BookOpen}>Publications</SectionHeading>
-              {showFilters && <Box sx={{ mb: 3 }}>
-                <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 2, mb: 2 }}>
+          <section id="publications" aria-label="Publications" className="scroll-mt-8">
+            <SectionHeading icon={BookOpen}>Publications</SectionHeading>
+            {showFilters && (
+              <div className="mb-8">
+                <div className="flex flex-wrap gap-4">
                   {filterOptions.map(({ key, label, values }) => (
-                    <FilterSelect
-                      key={key}
-                      label={label}
-                      value={filters[key]}
-                      onChange={(event) => setFilters({ ...filters, [key]: event.target.value })}
-                    >
+                    <FilterSelect key={key} label={label} value={filters[key]} onChange={(event) => setFilters({ ...filters, [key]: event.target.value })}>
                       <option value="all">All {label.toLowerCase()}s</option>
                       {values.map((value) => <option key={value} value={value}>{key === 'type' ? PUBLICATION_TYPES[value] : value}</option>)}
                     </FilterSelect>
                   ))}
-                </Stack>
-                <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-                  <Typography role="status" variant="body2" sx={{ color: 'text.secondary' }}>Showing {visible.length} of {publications.length} entries</Typography>
-                  {filtersActive && <Button onClick={() => setFilters(EMPTY_FILTERS)} sx={{ minHeight: touchTarget }}>Reset filters</Button>}
-                </Stack>
-              </Box>}
-              {publications.length === 0 ? <EmptyState>No publications listed yet.</EmptyState> : visible.length === 0 ? <EmptyState>No publications match these filters. Try another selection or reset the filters.</EmptyState> : (
-                visibleYears.map((year) => <Box key={year} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '64px minmax(0, 1fr)' }, gap: { xs: 0, sm: 3 }, borderTop: 1, borderColor: 'divider' }}>
-                  <Typography variant="h6" component="h3" sx={{ pt: 3.5, color: 'primary.main', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{year}</Typography>
-                  <Box sx={{ minWidth: 0 }}>{visible.filter((item) => item.year === year).map((item) => <PublicationEntry key={item.id} item={item} />)}</Box>
-                </Box>)
-              )}
-            </Box>
+                </div>
+                <div className="mt-4 flex min-h-10 items-center justify-between gap-4">
+                  <p role="status" className="text-sm text-muted">Showing {visible.length} of {publications.length} entries</p>
+                  {filtersActive && <GlassButton onClick={() => setFilters(EMPTY_FILTERS)}>Reset filters</GlassButton>}
+                </div>
+              </div>
+            )}
+            {publications.length === 0 ? <EmptyState>No publications listed yet.</EmptyState>
+              : visible.length === 0 ? <EmptyState>No publications match these filters. Try another selection or reset the filters.</EmptyState>
+                : (
+                  <Panel className="divide-y divide-line px-6 sm:px-8">
+                    {visibleYears.map((year) => (
+                      <div key={year} className="grid gap-x-8 py-8 sm:grid-cols-[4.5rem_minmax(0,1fr)]">
+                        <h3 className="mb-4 font-mono text-lg font-medium text-link tabular-nums sm:mb-0">{year}</h3>
+                        <div className="min-w-0">
+                          {visible.filter((item) => item.year === year).map((item) => <PublicationEntry key={item.id} item={item} />)}
+                        </div>
+                      </div>
+                    ))}
+                  </Panel>
+                )}
+          </section>
 
-            <Divider sx={{ my: { xs: 5, md: 7 } }} />
-            <Box component="section" id="research-projects" aria-label="Research projects" sx={{ scrollMarginTop: 32 }}>
-              <SectionHeading icon={FlaskConical}>Research projects</SectionHeading>
-              {projects.length === 0 ? <EmptyState>No research projects listed yet.</EmptyState> : (
-                <Stack
-                  spacing={3}
-                  component={motion.div}
-                  variants={staggerContainer}
-                  initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true, margin: '-60px' }}
-                >
-                  {projects.map((item) => (
-                    <Box key={item.id} component={motion.div} variants={staggerItem}>
-                      <ResearchProject item={item} />
-                    </Box>
-                  ))}
-                </Stack>
-              )}
-            </Box>
-            {intro.collaboration && <Box sx={{ mt: 6, pt: 4, borderTop: 1, borderColor: 'divider' }}>
-              <Typography variant="h5" component="h2" sx={{ mb: 1 }}>Have a research question in common?</Typography>
-              <Typography sx={{ color: 'text.secondary', mb: 2 }}>Get in touch to discuss ideas and collaboration.</Typography>
-              <Button component={RouterLink} to="/contact" endIcon={<AppIcon icon={ArrowRight} size={iconSize.inline} />} sx={{ minHeight: touchTarget }}>Let’s talk</Button>
-            </Box>}
-          </Box>
-        </Box>
-      </Container>
-    </Box>
+          <section id="research-projects" aria-label="Research projects" className="mt-24 scroll-mt-8">
+            <SectionHeading icon={FlaskConical}>Research projects</SectionHeading>
+            {projects.length === 0 ? <EmptyState>No research projects listed yet.</EmptyState> : (
+              <div className="flex flex-col gap-5">
+                {projects.map((item) => <ResearchProject key={item.id} item={item} />)}
+              </div>
+            )}
+          </section>
+
+          {intro.collaboration && (
+            <Panel className="mt-24 flex flex-col gap-6 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+              <div>
+                <h2 className="text-2xl font-semibold tracking-tight">Have a research question in common?</h2>
+                <p className="mt-2 text-muted">Get in touch to discuss ideas and collaboration.</p>
+              </div>
+              <GlassButton asChild size="lg" material="tinted" icon={<AppIcon icon={ArrowRight} />} className="shrink-0 bg-accent text-white">
+                <RouterLink to="/contact">Let’s talk</RouterLink>
+              </GlassButton>
+            </Panel>
+          )}
+        </div>
+      </div>
+    </Container>
   );
 };
 

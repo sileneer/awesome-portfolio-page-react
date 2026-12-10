@@ -1,25 +1,31 @@
-import React from 'react';
-import { Box, Button, Container, Typography } from '@mui/material';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen } from 'lucide';
+import { GlassButton } from '@/components/liquid-glass';
 import AppIcon from './AppIcon';
 import SectionHeading from './SectionHeading';
+import Panel from './ui/Panel';
+import Container from './ui/Container';
 import { featuredResearch, sortedPublications } from '../utils/research';
-import { touchTarget, iconSize } from '../theme/tokens';
 
+// A teaser of the featured (or latest) research on Home. Renders nothing
+// without research content or without a research route in navigation.json.
 const ResearchPreview = ({ research, path }) => {
   const item = featuredResearch(research)?.item ?? sortedPublications(research)[0] ?? research?.projects?.[0];
   if (!path || !item) return null;
   return (
-    <Container maxWidth="lg" sx={{ mt: { xs: 6, md: 9 } }}>
-      <Box component="section" aria-label="Research preview" sx={{ borderTop: 1, borderColor: 'divider', pt: { xs: 4, md: 6 } }}>
-        <SectionHeading icon={BookOpen}>Research & publications</SectionHeading>
-        <Box sx={{ maxWidth: '68ch', overflowWrap: 'anywhere' }}>
-          <Typography variant="h5" component="h3" sx={{ fontWeight: 700, mb: 2 }}>{item.title}</Typography>
-          <Typography sx={{ color: 'text.secondary', mb: 2, lineHeight: 1.8 }}>{item.summary}</Typography>
-          <Button component={RouterLink} to={path} endIcon={<AppIcon icon={ArrowRight} size={iconSize.inline} />} sx={{ minHeight: touchTarget }}>View research</Button>
-        </Box>
-      </Box>
+    <Container className="mt-24 sm:mt-32">
+      <section aria-label="Research preview">
+        <SectionHeading icon={BookOpen}>Research &amp; publications</SectionHeading>
+        <Panel className="flex flex-col gap-6 p-7 sm:flex-row sm:items-end sm:justify-between sm:p-10">
+          <div className="max-w-[64ch] [overflow-wrap:anywhere]">
+            <h3 className="text-2xl leading-snug font-semibold tracking-tight">{item.title}</h3>
+            <p className="mt-3 leading-relaxed text-muted">{item.summary}</p>
+          </div>
+          <GlassButton asChild size="lg" icon={<AppIcon icon={ArrowRight} />} className="shrink-0">
+            <Link to={path}>View research</Link>
+          </GlassButton>
+        </Panel>
+      </section>
     </Container>
   );
 };
