@@ -86,10 +86,12 @@ step — edit here and every agent picks it up.
 - **Changelog**: keep writing user-facing entries under `[Unreleased]` in
   `CHANGELOG.md` on `dev` as before. The release PR moves them under the new
   version, appends entries generated from the commits (after a
-  `<!-- generated from commits -->` marker), and — when the repo has an
-  `ANTHROPIC_API_KEY` secret — `scripts/polish-changelog.mjs` has Claude drop
-  generated entries the hand-written ones already cover and rewrite the rest.
-  Without the secret the draft is kept as is.
+  `<!-- generated from commits -->` marker), and `scripts/polish-changelog.mjs`
+  has Claude drop generated entries the hand-written ones already cover and
+  rewrite the rest. It needs one repo secret: `CLAUDE_CODE_OAUTH_TOKEN`
+  (from `claude setup-token`, uses the maintainer's Claude subscription;
+  preferred) or `ANTHROPIC_API_KEY` (a Claude Console key, billed
+  separately). Without either, the draft is kept as is.
 - The release PR is **regenerated on every merge to `master`**, so never edit
   `release/next` directly — fix wording in `[Unreleased]` on `dev` instead.
 - Only the template repository releases: the workflow checks the repo's
