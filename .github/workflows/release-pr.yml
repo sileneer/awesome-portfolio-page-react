@@ -1,0 +1,142 @@
+name: Release PR
+
+# Runs on every push to master (i.e. every merged PR):
+#
+# - A merged release PR ("chore(release): vX.Y.Z") is published: release.yml
+#   tags the merge commit and creates the GitHub Release.
+# - Anything else opens or refreshes the release PR on `release/next`. It bumps
+#   the version from the conventional commits since the last tag, moves the
+#   CHANGELOG [Unreleased] entries under the new version, adds entries
+#   generated from the commits, and has Claude dedupe and polish them (only
+#   when the ANTHROPIC_API_KEY secret is set). Merging the PR is the release.
+#
+# Only the template repository itself releases: portfolios generated from the
+# template, and forks, skip every job.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: release-pr
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq .is_template)" >> "$GITHUB_OUTPUT"
+          subject=$(git log -1 --format=%s)
+          echo "version=$(node scripts/release.mjs released-version "$subject")" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: detect
+    if: needs.detect.outputs.enabled == 'true' && needs.detect.outputs.version != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: v${{ needs.detect.outputs.version }}
+      target: ${{ github.sha }}
+
+  release-pr:
+    needs: detect
+    if: needs.detect.outputs.enabled == 'true' && needs.detect.outputs.version == ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: release/next
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Plan the next version
+        id: plan
+        run: |
+          node scripts/release.mjs plan | tee plan.json
+          echo "version=$(jq -r '.nextVersion // empty' plan.json)" >> "$GITHUB_OUTPUT"
+
+      # Release commits are authored by the repository owner, never a bot or
+      # an AI identity, so the squash-merged release lands under their name.
+      - name: Commit as the repository owner
+        if: steps.plan.outputs.version != ''
+        run: |
+          owner="${{ github.repository_owner }}"
+          id=$(gh api "users/$owner" --jq .id)
+          git config user.name "$owner"
+          git config user.email "${id}+${owner}@users.noreply.github.com"
+
+      - name: Bump version and draft the changelog
+        if: steps.plan.outputs.version != ''
+        run: |
+          git switch -C "$BRANCH"
+          node scripts/release.mjs prepare
+
+      - name: Polish the changelog with Claude
+        if: steps.plan.outputs.version != ''
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::ANTHROPIC_API_KEY is not set; keeping the generated changelog draft."
+            exit 0
+          fi
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund @anthropic-ai/sdk
+          node scripts/polish-changelog.mjs "${{ steps.plan.outputs.version }}"
+
+      - name: Push the release branch
+        if: steps.plan.outputs.version != ''
+        run: |
+          version="${{ steps.plan.outputs.version }}"
+          git add CHANGELOG.md package.json package-lock.json
+          git commit -m "chore(release): v${version}"
+          git push --force origin "$BRANCH"
+
+      - name: Open or update the release PR
+        if: steps.plan.outputs.version != ''
+        run: |
+          version="${{ steps.plan.outputs.version }}"
+          {
+            echo "Merging this PR releases **v${version}**: the merge commit is tagged, a GitHub Release is published with the built site attached, and the demo redeploys."
+            echo
+            echo "This PR is regenerated on every merge to \`master\`, so edits made directly on \`${BRANCH}\` are overwritten. To change the notes, edit \`[Unreleased]\` in \`CHANGELOG.md\` on \`dev\`."
+            echo
+            echo "## Changelog"
+            echo
+            node scripts/release.mjs notes "$version"
+          } > body.md
+          title="chore(release): v${version}"
+          number=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${BRANCH}" --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" -f title="$title" -F body=@body.md --silent
+          else
+            gh api "repos/$GITHUB_REPOSITORY/pulls" -f base=master -f head="$BRANCH" -f title="$title" -F body=@body.md --silent
+          fi
+
+      # Pushes made with GITHUB_TOKEN do not trigger workflows, but a
+      # workflow_dispatch does, so CI still reports on the release PR.
+      - name: Run CI on the release branch
+        if: steps.plan.outputs.version != ''
+        run: gh workflow run ci.yml --ref "$BRANCH"

@@ -273,9 +273,14 @@ For detailed theme customization, see the Material-UI documentation: https://mui
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+3. Commit your changes (`git commit -m 'feat: add some amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+5. Open a Pull Request with a [conventional-commit](https://www.conventionalcommits.org/)
+   title (`feat: …`, `fix: …`, `feat!: …` for breaking changes); a check enforces it
+
+Releases are automated: every merge opens or updates a `chore(release): vX.Y.Z`
+pull request with the version bump and changelog, and merging it publishes the
+release. Portfolios created from this template skip the release workflows.
 
 If you work with an AI coding agent, point it at [`AGENT.md`](AGENT.md): it
 holds the project's conventions (design tokens, MUI v9 pitfalls, git flow).

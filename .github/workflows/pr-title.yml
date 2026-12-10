@@ -1,0 +1,23 @@
+name: PR title
+
+# The squash-merge commit takes the PR title, and release-pr.yml derives the
+# next version from those commit titles, so PRs into master need a
+# conventional-commit title: feat, fix, perf, refactor, build, revert, docs,
+# chore, ci, test or style, an optional (scope), and `!` for breaking changes.
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  conventional-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/release.mjs check-title "$TITLE"
