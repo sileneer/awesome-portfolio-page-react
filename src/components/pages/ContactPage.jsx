@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ArrowUpRight, AtSign, Clock, Copy, Globe, Mail, MapPin, MessageCircle, PenLine, Phone, Send } from 'lucide';
+import { ArrowUpRight, AtSign, Clock, Copy, Globe, MapPin, MessageCircle, PenLine, Phone, Send } from 'lucide';
 import { Field, FieldLabel } from '@ui-sdk/react/field';
-import { GlassButton, GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass';
+import { GlassActionButton, GlassButton, GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
 import { toast } from '@/components/liquid-glass/glass-toast';
 import { Facebook, Github, Linkedin, Twitter } from '../brandIcons';
@@ -20,16 +20,16 @@ import AvailabilityDot from '../ui/AvailabilityDot';
  */
 const ContactMethod = ({ icon, label, value, href, copyLabel, onCopy }) => (
   <li className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
-    <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-2xl bg-indigo-500/10 text-link">
-      <AppIcon icon={icon} size={22} />
+    <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[rgb(var(--light-1)/0.14)] text-link">
+      <AppIcon icon={icon} size={20} />
     </span>
     <div className="min-w-0 flex-1">
       <Label as="span" className="block">{label}</Label>
-      <a href={href} title={value} className="block min-h-10 truncate py-2 text-lg leading-6 font-semibold underline-offset-4 hover:text-link hover:underline">
+      <a href={href} title={value} className="block min-h-10 py-2 leading-6 font-semibold [overflow-wrap:anywhere] underline-offset-4 hover:text-link hover:underline">
         {value}
       </a>
     </div>
-    <GlassButton onClick={onCopy} aria-label={copyLabel} className="w-10 shrink-0 !px-0" icon={<AppIcon icon={Copy} />} />
+    <GlassButton onClick={onCopy} aria-label={copyLabel} material="tinted" className="w-10 shrink-0 bg-neutral-100 !px-0 dark:bg-neutral-800 dark:text-white" icon={<AppIcon icon={Copy} />} />
   </li>
 );
 
@@ -50,19 +50,19 @@ const Composer = ({ email }) => {
     window.location.href = `mailto:${email}${query ? `?${query}` : ''}`;
   };
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5" aria-label="Write an email">
+    <form onSubmit={submit} className="flex flex-1 flex-col gap-5" aria-label="Write an email">
       <Field name="subject" className="flex flex-col gap-2">
         <FieldLabel className="px-1 text-sm font-medium">Subject</FieldLabel>
         <GlassInput size="lg" placeholder="Project, role or question" start={<AppIcon icon={PenLine} />} className="w-full" />
       </Field>
-      <label className="flex flex-col gap-2">
+      <label className="flex flex-1 flex-col gap-2">
         <span className="px-1 text-sm font-medium">Message</span>
         <textarea
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           rows={5}
           placeholder="A few lines about what you have in mind."
-          className="min-h-36 w-full resize-y rounded-3xl border border-line bg-surface-strong/60 px-5 py-4 leading-relaxed placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+          className="min-h-36 w-full flex-1 resize-y rounded-3xl border border-line bg-surface-strong/60 px-5 py-4 leading-relaxed placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
         />
       </label>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -87,8 +87,8 @@ const ContactPage = ({ data }) => {
     { name: 'Facebook', url: contact.facebook, icon: Facebook },
   ].filter((link) => !!link.url);
 
+  // The primary email is the hero; these are the other ways in.
   const methods = [
-    personalInfo.email && { key: 'email', icon: Mail, label: 'Email', value: personalInfo.email, href: `mailto:${personalInfo.email}`, copyLabel: 'Copy email address' },
     contact.alternateEmail && { key: 'alt', icon: AtSign, label: 'Alternate email', value: contact.alternateEmail, href: `mailto:${contact.alternateEmail}`, copyLabel: 'Copy alternate email' },
     personalInfo.phone && { key: 'phone', icon: Phone, label: 'Phone', value: personalInfo.phone, href: `tel:${personalInfo.phone}`, copyLabel: 'Copy phone number' },
   ].filter(Boolean);
@@ -109,48 +109,70 @@ const ContactPage = ({ data }) => {
   ];
 
   return (
-    <Container className="pt-8 sm:pt-14">
-      <PageIntro icon={MessageCircle} eyebrow="Connect & collaborate" title="Let's Connect"
-        description={contact.message || 'Ready to bring your ideas to life? Let’s discuss how we can work together.'}>
-        <GlassStats items={stats} className="mt-12" />
-      </PageIntro>
+    <Container>
+      <PageIntro icon={MessageCircle} eyebrow="Connect & collaborate" title="Let’s" accent="connect"
+        description={contact.message || 'Ready to bring your ideas to life? Let’s discuss how we can work together.'} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Panel className="p-6 sm:p-10">
+      {personalInfo.email && (
+        // The address is the page: set large over the page light, with the one async action beside it.
+        <section aria-labelledby="write-to" className="glow rounded-[40px] p-7 sm:p-12 lg:p-14">
+          <Label as="h2" id="write-to" className="text-fg/70">The quickest way to reach me</Label>
+          <a href={`mailto:${personalInfo.email}`}
+            className="mt-5 block text-[clamp(1.75rem,0.9rem+4.4vw,4.75rem)] leading-[1.02] font-semibold tracking-[-0.045em] [overflow-wrap:anywhere] decoration-2 underline-offset-[0.14em] hover:underline">
+            {personalInfo.email}
+          </a>
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <GlassActionButton size="lg" material="tinted" className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white" icon={<AppIcon icon={Copy} />} pendingLabel="Copying" successLabel="Copied"
+              errorLabel="Copy failed — try again" resetAfter={2400}
+              onAction={() => navigator.clipboard.writeText(personalInfo.email)}>
+              Copy email
+            </GlassActionButton>
+            <p className="flex items-center gap-2.5 text-sm font-medium text-fg/75">
+              <AvailabilityDot /> Open to new projects
+            </p>
+          </div>
+        </section>
+      )}
+
+      <GlassStats items={stats} className="mt-16" />
+
+      <div className="mt-16 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        {personalInfo.email && (
+          <Panel as="section" aria-labelledby="write" className="flex flex-col p-6 sm:p-10">
+            <SectionHeading id="write" icon={PenLine} variant="panel">Write a message</SectionHeading>
+            <Composer email={personalInfo.email} />
+          </Panel>
+        )}
+
+        <div className="flex flex-col gap-6">
           {methods.length > 0 && (
-            <section aria-labelledby="reach-me">
-              <SectionHeading id="reach-me" icon={Mail} variant="panel">Reach me directly</SectionHeading>
+            <Panel as="section" aria-labelledby="reach-me" className="p-6 sm:p-8">
+              <SectionHeading id="reach-me" icon={Phone} variant="panel">Other ways</SectionHeading>
               <ul className="divide-y divide-line">
                 {methods.map(({ key, ...method }) => (
                   <ContactMethod key={key} {...method} onCopy={() => copy(method.value, method.label)} />
                 ))}
               </ul>
-            </section>
+            </Panel>
           )}
-          {personalInfo.email && (
-            <section aria-labelledby="write" className="mt-10 border-t border-line pt-10">
-              <SectionHeading id="write" icon={PenLine} variant="panel">Write a message</SectionHeading>
-              <Composer email={personalInfo.email} />
-            </section>
-          )}
-        </Panel>
 
-        {socialLinks.length > 0 && (
-          <Panel as="section" aria-labelledby="online" className="self-start p-6 sm:p-8">
-            <SectionHeading id="online" icon={Globe} variant="panel">Find me online</SectionHeading>
-            <GlassButtonGroup aria-label="Profiles" orientation="vertical" size="lg" className="w-full dark:bg-neutral-800 dark:text-white">
-              {socialLinks.map((social) => (
-                <GlassButtonGroupItem key={social.name} asChild className="w-full !justify-start">
-                  <a href={social.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${social.name} profile in a new tab`}>
-                    <AppIcon icon={social.icon} />
-                    <span>{social.name}</span>
-                    <AppIcon icon={ArrowUpRight} className="ml-auto opacity-50" />
-                  </a>
-                </GlassButtonGroupItem>
-              ))}
-            </GlassButtonGroup>
-          </Panel>
-        )}
+          {socialLinks.length > 0 && (
+            <Panel as="section" aria-labelledby="online" className="p-6 sm:p-8">
+              <SectionHeading id="online" icon={Globe} variant="panel">Find me online</SectionHeading>
+              <GlassButtonGroup aria-label="Profiles" orientation="vertical" size="lg" className="w-full bg-neutral-100 dark:bg-neutral-800 dark:text-white">
+                {socialLinks.map((social) => (
+                  <GlassButtonGroupItem key={social.name} asChild className="w-full !justify-start">
+                    <a href={social.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${social.name} profile in a new tab`}>
+                      <AppIcon icon={social.icon} />
+                      <span>{social.name}</span>
+                      <AppIcon icon={ArrowUpRight} className="ml-auto opacity-50" />
+                    </a>
+                  </GlassButtonGroupItem>
+                ))}
+              </GlassButtonGroup>
+            </Panel>
+          )}
+        </div>
       </div>
     </Container>
   );

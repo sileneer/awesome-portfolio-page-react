@@ -66,7 +66,7 @@ export const ThemeContextProvider = ({ children }) => {
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', mode === 'dark');
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', mode === 'dark' ? '#07080d' : '#f4f5fa');
+    if (meta) meta.setAttribute('content', mode === 'dark' ? '#06070b' : '#f5f4f1');
   }, [mode]);
 
   const setPreference = useCallback((next) => {

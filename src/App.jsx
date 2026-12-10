@@ -1,8 +1,7 @@
-import { useEffect, useMemo, Suspense, lazy } from 'react';
+import { useEffect, useLayoutEffect, useMemo, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { GlassToaster } from '@/components/liquid-glass/glass-toast';
 import Navigation from './components/Navigation';
-import TopBar from './components/TopBar';
 import Footer from './components/Footer';
 import Wallpaper from './components/Wallpaper';
 import BackToTop from './components/BackToTop';
@@ -85,6 +84,25 @@ const AppRoutes = () => {
   );
 };
 
+// Each page has its own light (the `light-*` colours in index.css): the
+// wallpaper, ribbons and glows are painted from it. A class on <html> is what
+// the glass watches, so it re-reads the colours behind it on every page change.
+const LIGHTS = {
+  HomePage: 'light-home', ResumePage: 'light-resume', ProjectsPage: 'light-projects',
+  ResearchPage: 'light-research', ContactPage: 'light-contact',
+};
+const PageLight = () => {
+  const { pathname } = useLocation();
+  const item = data.navigation.menuItems.find((entry) => entry.path === pathname);
+  const light = item ? (LIGHTS[item.component] ?? 'light-home') : 'light-lost';
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.forEach((name) => { if (name.startsWith('light-') && name !== light) root.classList.remove(name); });
+    root.classList.add(light);
+  }, [light]);
+  return null;
+};
+
 // Omitting `behavior` makes this scroll inherit `html { scroll-behavior }` from
 // index.css, which is already switched to `auto` under prefers-reduced-motion.
 const ScrollToTop = () => {
@@ -103,6 +121,7 @@ function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <ScrollToTop />
+      <PageLight />
       <a
         href="#main-content"
         className="sr-only z-[100] rounded-full bg-accent px-5 py-2.5 font-medium text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
@@ -113,19 +132,19 @@ function App() {
       <Wallpaper />
 
       <div className="flex min-h-dvh flex-col overflow-x-clip">
-        <TopBar brand={data.navigation.brand} />
-        {/* The navigation is a fixed bottom dock, so the clearance for it
-            belongs to the last element in the column — the footer — not to
-            the scrolling content. Pages must not add their own bottom padding. */}
-        <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+        {/* The header is fixed glass over the page; main clears it at the top.
+            On phones the page group is a dock at the bottom, and the footer —
+            the last element in the column — owns that clearance. Pages add no
+            padding of their own above or below. */}
+        <Navigation data={data} />
+        <main id="main-content" tabIndex={-1} className="flex-1 pt-28 outline-none sm:pt-36">
           <Suspense fallback={<PageLoader />}>
             <AppRoutes />
           </Suspense>
         </main>
-        <Footer />
+        <Footer data={data} />
       </div>
 
-      <Navigation data={data} />
       <BackToTop />
       <GlassToaster aria-label="Notifications" />
     </BrowserRouter>

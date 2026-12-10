@@ -28,7 +28,7 @@ const Resources = ({ links = {}, title, onCopy }) => {
   const entries = Object.entries(RESOURCE_LABELS).filter(([key]) => links[key]);
   if (!entries.length && !onCopy) return null;
   return (
-    <GlassButtonGroup aria-label={`Resources for ${title}`} className="max-w-full flex-wrap dark:bg-neutral-800 dark:text-white">
+    <GlassButtonGroup aria-label={`Resources for ${title}`} className="max-w-full flex-wrap bg-neutral-100 dark:bg-neutral-800 dark:text-white">
       {entries.map(([key, label]) => (
         <GlassButtonGroupItem key={key} asChild>
           <a href={resolveAsset(links[key])} target="_blank" rel="noopener noreferrer" aria-label={`${label} for ${title} (opens in a new tab)`}>
@@ -108,13 +108,13 @@ const ResearchProject = ({ item }) => (
   </Panel>
 );
 
-// The featured entry: a GlassCard spotlight over a ribbon of colour.
+// The featured entry: a GlassCard spotlight over a tile of page light.
 const FeaturedWork = ({ featured, onReveal }) => {
   const { item, kind } = featured;
   const statuses = kind === 'publication' ? PUBLICATION_STATUSES : PROJECT_STATUSES;
   return (
     <section id="featured-work" aria-label="Featured work" className="relative isolate mb-24 scroll-mt-8">
-      <div aria-hidden="true" className="ribbon absolute -inset-x-2 -inset-y-4 -z-10 rounded-[48px] opacity-90" />
+      <div aria-hidden="true" className="glow absolute -inset-x-2 -inset-y-4 -z-10 rounded-[48px] sm:-inset-x-4 sm:-inset-y-6" />
       <GlassCard tint={0.78} className="rounded-[32px] p-7 sm:p-10">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.16em] uppercase opacity-80">
@@ -175,12 +175,12 @@ const ResearchPage = ({ data }) => {
   ];
 
   return (
-    <Container className="pt-8 [overflow-wrap:anywhere] sm:pt-14">
-      <PageIntro icon={BookOpen} eyebrow="Ideas & inquiry" title="Research & Publications"
+    <Container className="[overflow-wrap:anywhere]">
+      <PageIntro icon={BookOpen} eyebrow="Ideas & inquiry" title="Research &" accent="Publications"
         description={intro.statement ?? 'Publications, research projects, and the questions behind them.'} />
 
       <div className="grid gap-12 md:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
-        <aside aria-label="Research profile" className="flex flex-col gap-8 self-start md:sticky md:top-8">
+        <aside aria-label="Research profile" className="flex flex-col gap-8 self-start md:sticky md:top-28">
           {intro.areas?.length > 0 && (
             <div>
               <Label as="h2" className="mb-3">Research areas</Label>
@@ -242,7 +242,7 @@ const ResearchPage = ({ data }) => {
                 )}
           </section>
 
-          <section id="research-projects" aria-label="Research projects" className="mt-24 scroll-mt-8">
+          <section id="research-projects" aria-label="Research projects" className="mt-28 scroll-mt-8">
             <SectionHeading icon={FlaskConical}>Research projects</SectionHeading>
             {projects.length === 0 ? <EmptyState>No research projects listed yet.</EmptyState> : (
               <div className="flex flex-col gap-5">
@@ -252,15 +252,18 @@ const ResearchPage = ({ data }) => {
           </section>
 
           {intro.collaboration && (
-            <Panel className="mt-24 flex flex-col gap-6 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+            <div className="relative isolate mt-28">
+              <div aria-hidden="true" className="glow absolute -inset-x-2 -inset-y-4 -z-10 rounded-[48px] sm:-inset-x-4 sm:-inset-y-6" />
+              <Panel className="flex flex-col gap-6 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-10">
               <div>
-                <h2 className="text-2xl font-semibold tracking-tight">Have a research question in common?</h2>
+                <h2 className="text-[1.75rem] leading-tight font-semibold tracking-tight sm:text-[2rem]">Have a research question <span className="serif-accent">in common?</span></h2>
                 <p className="mt-2 text-muted">Get in touch to discuss ideas and collaboration.</p>
               </div>
               <GlassButton asChild size="lg" material="tinted" icon={<AppIcon icon={ArrowRight} />} className="shrink-0 bg-accent text-white">
                 <RouterLink to="/contact">Let’s talk</RouterLink>
               </GlassButton>
-            </Panel>
+              </Panel>
+            </div>
           )}
         </div>
       </div>

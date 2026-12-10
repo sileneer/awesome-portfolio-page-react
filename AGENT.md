@@ -174,13 +174,13 @@ step — edit here and every agent picks it up.
 - **Visual checks**: headless Chromium renders the glass with SwiftShader
   (`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`);
   `[data-glass-ready]` counts the glass elements that drew. "GPU stall due to
-  ReadPixels" console warnings are SwiftShader noise. Fixed elements (dock,
-  wallpaper) appear at viewport positions in full-page screenshots.
+  ReadPixels" console warnings are SwiftShader noise. Fixed elements (header,
+  dock, wallpaper) appear at viewport positions in full-page screenshots.
 
 ## 4. Reuse before writing
 
 Shared components: `SectionHeading`, `PageIntro` / `PageEyebrow`, `AppIcon`
-(icons — see section 5), `ErrorBoundary`, `TopBar`, `ThemeToggle`,
+(icons — see section 5), `ErrorBoundary`, `ThemeToggle`,
 `Navigation`, `Footer`, `BackToTop`, `Wallpaper` (`src/components/`), plus
 `src/utils/experience.js`, `src/utils/pageTitle.js`, `src/utils/cn.js` and
 `src/utils/useActiveSection.js`.
@@ -198,7 +198,15 @@ hand-rolling:
 `--surface`, `--surface-strong`, `--link` (light in `:root`, dark in `.dark`),
 exposed to Tailwind as `bg-bg`, `text-muted`, `border-line`, `text-link`…;
 `--color-accent` for tinted CTAs; fonts Geist / Geist Mono; the
-`text-display` utility for page titles; `.wallpaper` and `.ribbon` gradients.
+`text-display` utility for page titles and `serif-accent` for their italic
+Instrument Serif accent word (`PageIntro`'s `accent` prop); `.wallpaper`,
+`.ribbon` and `.glow` (a full tile of light) gradients.
+
+**Page lights**: every gradient is built from four RGB triplets
+`--light-1..4`. `PageLight` in `App.jsx` sets one `light-*` class on `<html>`
+per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
+`-lost` for unknown URLs); a new page gets a class in `LIGHTS` and a palette in
+`index.css`. Use `rgb(var(--light-1) / 0.2)` for page-coloured accents.
 
 ## 5. UI & frontend conventions
 
@@ -212,8 +220,12 @@ exposed to Tailwind as `bg-bg`, `text-muted`, `border-line`, `text-link`…;
   portrait, the featured-research spotlight) — never for long text.
 - **Glass needs colour behind it.** Clear glass over flat colour looks grey,
   so glass widgets sit over the wallpaper or a `.ribbon`. A glass group on a
-  flat `Panel` uses the tinted material (with
-  `dark:bg-neutral-800 dark:text-white` so it is not white in dark mode).
+  flat `Panel` uses the tinted material with
+  `bg-neutral-100 dark:bg-neutral-800 dark:text-white` (plain white tinted glass
+  disappears on a white panel). Over a `.glow` tile, tinted
+  `bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white` reads more
+  cleanly than clear glass. `GlassTabs` over a glow get a frosted track
+  (`!bg-white/70 dark:!bg-neutral-950/55`) so inactive labels stay legible.
 - **Glass layout rules** (from the library docs): rows are 40 px (`md`) or
   48 px (`lg`) high; keep separate glass buttons ≥ 8 px apart (under 6 px they
   melt together); the engine paints gradients, images, text and SVG, but not
@@ -239,9 +251,13 @@ exposed to Tailwind as `bg-bg`, `text-muted`, `border-line`, `text-link`…;
 - **Touch targets** are ≥ 40 px for standalone controls (glass `md` rows) and
   44–48 px for primary ones. Links inline in a sentence are exempt under WCAG
   2.5.8.
-- **Bottom safe area** is defined once, by the footer's bottom margin — the
-  navigation is a fixed bottom dock. Pages and `<main>` must not add their own
-  bottom padding.
+- **Shell**: `Navigation` is one fixed glass header (brand, page links, theme
+  toggle); below `md` the page links become a fixed bottom dock. `<main>`
+  clears the header with `pt-28 sm:pt-36` and `html` has `scroll-padding-top`,
+  so pages add no top padding of their own (`<Container>` bare).
+- **Bottom safe area** is defined once, by the footer's bottom margin
+  (`mb-24 md:mb-0`, room for the phone dock). Pages and `<main>` must not add
+  their own bottom padding.
 - **Portfolio media**: resolve all page images/documents via `src/utils/assets.js`.
   It discovers bundled `src/assets/` media centrally and resolves custom `public/`
   paths against the deployment base. Do not create per-page import maps.
@@ -272,9 +288,13 @@ exposed to Tailwind as `bg-bg`, `text-muted`, `border-line`, `text-link`…;
   - The Résumé section heading "Technical Arsenal" differs from its in-page
     nav label "Skills"; a test asserts "Skills" is not a heading.
   - Footer inline links stay below 40px (WCAG 2.5.8 inline-link exception).
-  - Circular elements (portrait, dots, timeline nodes) use `rounded-full`.
-  - The translucent nav dock may pass over content mid-scroll; only the end
+  - Circular elements (dots, timeline nodes, the brand initials) use
+    `rounded-full`; the Home portrait is a `rounded-[40px]` 4:5 card.
+  - The translucent header and phone dock may pass over content mid-scroll; only the end
     of the page is guaranteed clear (the footer's bottom margin).
+  - Contact shows the primary email once, as the large hero link; "Other
+    ways" lists only the alternate email and phone (the tests require each
+    contact detail to appear exactly once).
   - The Research in-page aside also carries research areas and profile
     links; only the `InPageNav` widget itself is shared with the Résumé.
 - **Unknown URLs** render `NotFoundPage` (the `*` route in `App.jsx`), never

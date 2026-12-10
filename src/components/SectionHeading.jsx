@@ -13,7 +13,7 @@ const SectionHeading = ({ icon, children, variant = 'section', as: Tag = 'h2', i
       id={id}
       className={cn(
         'flex items-center font-semibold tracking-tight text-fg',
-        section ? 'mb-8 gap-3.5 text-[1.75rem] leading-tight sm:text-[2rem]' : 'mb-5 gap-3 text-lg',
+        section ? 'mb-9 gap-4 text-[1.875rem] leading-tight tracking-[-0.03em] sm:text-[2.375rem]' : 'mb-5 gap-3 text-lg',
         className,
       )}
     >
@@ -21,8 +21,9 @@ const SectionHeading = ({ icon, children, variant = 'section', as: Tag = 'h2', i
         <span
           aria-hidden="true"
           className={cn(
-            'grid shrink-0 place-items-center rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-indigo-500/15 to-fuchsia-500/10 text-link',
-            section ? 'size-10' : 'size-8 rounded-xl',
+            // The page's own light, so each page's headings carry its colour.
+            'grid shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,rgb(var(--light-2)/0.22),rgb(var(--light-1)/0.22))] text-link ring-1 ring-[rgb(var(--light-1)/0.25)] ring-inset',
+            section ? 'size-11' : 'size-8 rounded-xl',
           )}
         >
           <AppIcon icon={icon} size={section ? 20 : 16} />

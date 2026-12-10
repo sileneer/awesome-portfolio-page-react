@@ -16,7 +16,7 @@ const BackToTop = () => {
   }, []);
   if (!shown) return null;
   return (
-    <div className="fixed right-4 bottom-5 z-40 motion-safe:animate-enter sm:right-8 sm:bottom-7">
+    <div className="fixed right-4 bottom-[5.5rem] z-40 motion-safe:animate-enter md:right-8 md:bottom-8">
       <GlassButton aria-label="Scroll back to top" className="w-10 !px-0" onClick={() => window.scrollTo({ top: 0 })}>
         <AppIcon icon={ArrowUp} />
       </GlassButton>

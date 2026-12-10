@@ -10,6 +10,7 @@ import Container from '../ui/Container';
 import Panel from '../ui/Panel';
 import Pill, { PillList } from '../ui/Pill';
 import EmptyState from '../ui/EmptyState';
+import Label from '../ui/Label';
 import GlassStats from '../ui/GlassStats';
 import { resolveAsset } from '../../utils/assets';
 import { cn } from '../../utils/cn';
@@ -33,69 +34,94 @@ const ProjectMeta = ({ role, duration, className }) => {
   );
 };
 
-const ProjectCard = ({ project, onOpen }) => {
+/**
+ * The screenshot, set on the page's light like a print on a light table, with a
+ * clear glass "View" button over it — the glass bends the image and the colour.
+ * The image is a pointer convenience; the glass button is the control.
+ */
+const Shot = ({ project, onOpen }) => {
   const name = project?.name ?? 'Untitled';
   const screenshots = Array.isArray(project?.screenshots) ? project.screenshots : [];
+  if (!screenshots.length) return null;
+  return (
+    <div className="glow relative isolate h-full overflow-hidden rounded-[28px] p-6 pb-0 sm:p-10 sm:pb-0">
+      <img
+        src={resolveAsset(screenshots[0])}
+        alt=""
+        loading="lazy"
+        onClick={() => onOpen(project)}
+        className={cn(
+          'w-full cursor-pointer rounded-t-2xl object-cover object-top shadow-[0_24px_60px_-28px_rgb(12_12_16/0.75)] ring-1 ring-black/5 transition-transform duration-500 motion-safe:group-hover:-translate-y-1.5',
+          'aspect-[16/10] lg:h-full lg:min-h-[22rem]',
+        )}
+      />
+      {screenshots.length > 1 && (
+        <span className="absolute top-4 left-4 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
+          {screenshots.length} screenshots
+        </span>
+      )}
+      <GlassButton
+        onClick={() => onOpen(project)}
+        aria-haspopup="dialog"
+        aria-label={`View screenshots of ${name}`}
+        tint={0.25}
+        icon={<AppIcon icon={Eye} />}
+        iconPosition="start"
+        className="!absolute right-4 bottom-4"
+      >
+        View
+      </GlassButton>
+    </div>
+  );
+};
+
+const ProjectBody = ({ project, featured }) => {
+  // Every card is wide now; `featured` only adds the label on the first.
+  const name = project?.name ?? 'Untitled';
   const technologies = Array.isArray(project?.technologies) ? project.technologies : [];
-  const shownTech = technologies.slice(0, MAX_CARD_TECH);
+  const shownTech = technologies.slice(0, MAX_CARD_TECH + 3);
   const extraTech = technologies.length - shownTech.length;
   const link = project?.link ?? '';
-
+  const copy = link ? linkCopy(link, name) : null;
   return (
-    <Panel as="article" className="group flex h-full flex-col overflow-hidden">
-      {screenshots.length > 0 && (
-        <div className="relative isolate aspect-[16/10] overflow-hidden border-b border-line">
-          {/* The image is a pointer convenience; the glass button is the control. */}
-          <img
-            src={resolveAsset(screenshots[0])}
-            alt=""
-            loading="lazy"
-            onClick={() => onOpen(project)}
-            className="size-full cursor-pointer object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
-          />
-          {screenshots.length > 1 && (
-            <span className="absolute top-4 left-4 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
-              +{screenshots.length - 1} more
-            </span>
-          )}
-          {/* Clear glass over the screenshot: it bends the image behind it. */}
-          <GlassButton
-            onClick={() => onOpen(project)}
-            aria-haspopup="dialog"
-            aria-label={`View screenshots of ${name}`}
-            tint={0.25}
-            icon={<AppIcon icon={Eye} />}
-            iconPosition="start"
-            className="!absolute right-4 bottom-4"
-          >
-            View
+    <div className="flex flex-1 flex-col p-3 sm:p-4 lg:py-8">
+      {featured && <Label as="span" className="mb-4">Featured</Label>}
+      <h2 className="text-[2rem] leading-tight font-semibold tracking-tight sm:text-[2.5rem]">{name}</h2>
+      <ProjectMeta role={project?.role} duration={project?.duration} className="mt-3" />
+      <p className="mt-5 flex-1 text-lg leading-relaxed text-muted">{project?.description}</p>
+      {shownTech.length > 0 && (
+        <ul className="mt-6 flex flex-wrap gap-2" aria-label={`Technologies used in ${name}`}>
+          {shownTech.map((tech) => <li key={tech}><Pill tone="accent">{tech}</Pill></li>)}
+          {extraTech > 0 && <li><Pill>+{extraTech}</Pill></li>}
+        </ul>
+      )}
+      {copy && (
+        <div className="mt-8">
+          <GlassButton asChild iconPosition="start" icon={<AppIcon icon={copy.icon} />} className="bg-neutral-100 dark:bg-neutral-800 dark:text-white" material="tinted">
+            <a href={link} target="_blank" rel="noopener noreferrer" aria-label={copy.aria}>{copy.label}</a>
           </GlassButton>
         </div>
       )}
+    </div>
+  );
+};
 
-      <div className="flex flex-1 flex-col p-6 sm:p-8">
-        <h2 className="text-2xl font-semibold tracking-tight">{name}</h2>
-        <ProjectMeta role={project?.role} duration={project?.duration} className="mt-2" />
-        <p className={cn('mt-4 flex-1 leading-relaxed text-muted', screenshots.length > 0 && 'line-clamp-3')}>
-          {project?.description}
-        </p>
-        {shownTech.length > 0 && (
-          <ul className="mt-6 flex flex-wrap gap-2" aria-label={`Technologies used in ${name}`}>
-            {shownTech.map((tech) => <li key={tech}><Pill tone="accent">{tech}</Pill></li>)}
-            {extraTech > 0 && <li><Pill>+{extraTech}</Pill></li>}
-          </ul>
-        )}
-        {link && (() => {
-          const copy = linkCopy(link, name);
-          return (
-            <div className="mt-7">
-              <GlassButton asChild iconPosition="start" icon={<AppIcon icon={copy.icon} />}>
-                <a href={link} target="_blank" rel="noopener noreferrer" aria-label={copy.aria}>{copy.label}</a>
-              </GlassButton>
-            </div>
-          );
-        })()}
-      </div>
+/**
+ * One project as a wide case-study card: screenshot and story side by side,
+ * alternating sides down the page (stacked on small screens).
+ */
+const ProjectCard = ({ project, onOpen, featured, flip }) => {
+  const hasShot = Array.isArray(project?.screenshots) && project.screenshots.length > 0;
+  return (
+    <Panel
+      as="article"
+      className={cn(
+        'group grid gap-6 p-3 sm:p-4 lg:gap-10',
+        hasShot && (flip ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]' : 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]'),
+      )}
+    >
+      <div className={cn(flip && 'lg:order-last')}><Shot project={project} onOpen={onOpen} /></div>
+      <ProjectBody project={project} featured={featured} />
     </Panel>
   );
 };
@@ -190,14 +216,13 @@ const ProjectsPage = ({ data }) => {
   ].filter(Boolean);
 
   return (
-    <Container className="pt-8 sm:pt-14">
-      <PageIntro icon={FolderOpen} eyebrow="Builds & experiments" title="Featured Projects"
-        description="Selected projects and the technologies behind them.">
-        {stats.length > 0 && <GlassStats items={stats} className="mt-14" />}
-      </PageIntro>
+    <Container>
+      <PageIntro icon={FolderOpen} eyebrow="Builds & experiments" title="Featured" accent="projects"
+        description="Selected projects and the technologies behind them — open any screenshot for the full story."
+        action={stats.length > 0 && <GlassStats items={stats} className="w-full md:w-[30rem]" />} />
 
       {technologies.length > 1 && (
-        <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <GlassSelect
             label="Filter by technology"
             value={filter}
@@ -205,7 +230,7 @@ const ProjectsPage = ({ data }) => {
             options={[{ value: ALL, label: 'All technologies' }, ...technologies.map((t) => ({ value: t, label: t }))]}
             className="w-full sm:w-72"
           />
-          <p role="status" className="flex min-h-11 items-center text-sm text-muted">
+          <p role="status" className="flex min-h-12 items-center text-sm text-muted">
             {filter === ALL ? `${projects.length} projects` : `Showing ${filtered.length} of ${projects.length} projects`}
           </p>
         </div>
@@ -214,10 +239,10 @@ const ProjectsPage = ({ data }) => {
       {filtered.length === 0 ? (
         <EmptyState>No projects match this filter.</EmptyState>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
+        <div className="flex flex-col gap-6 lg:gap-8">
           {filtered.map((project, index) => (
-            <div key={`${project?.name ?? 'project'}-${index}`} className="motion-safe:animate-enter" style={{ animationDelay: `${Math.min(index * 60, 300)}ms` }}>
-              <ProjectCard project={project} onOpen={setOpenProject} />
+            <div key={`${project?.name ?? 'project'}-${index}`} className="motion-safe:animate-enter" style={{ animationDelay: `${Math.min(index * 70, 350)}ms` }}>
+              <ProjectCard project={project} onOpen={setOpenProject} featured={index === 0 && filter === ALL} flip={index % 2 === 1} />
             </div>
           ))}
         </div>

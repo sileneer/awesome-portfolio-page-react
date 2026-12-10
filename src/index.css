@@ -16,23 +16,23 @@
    --------------------------------------------------------------------------- */
 :root {
   color-scheme: light;
-  --bg: #f4f5fa;
-  --fg: #0b0c12;
-  --muted: #4a5063;
-  --line: rgb(15 23 42 / 0.1);
-  --surface: rgb(255 255 255 / 0.7);
-  --surface-strong: rgb(255 255 255 / 0.92);
+  --bg: #f5f4f1;
+  --fg: #0c0c10;
+  --muted: #4d4f5c;
+  --line: rgb(12 12 16 / 0.09);
+  --surface: rgb(255 255 255 / 0.66);
+  --surface-strong: rgb(255 255 255 / 0.9);
   --link: #4338ca;
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #07080d;
-  --fg: #f1f2f6;
-  --muted: #a4a9ba;
-  --line: rgb(255 255 255 / 0.1);
-  --surface: rgb(22 24 34 / 0.62);
-  --surface-strong: rgb(22 24 34 / 0.9);
+  --bg: #06070b;
+  --fg: #f3f3f6;
+  --muted: #a3a6b4;
+  --line: rgb(255 255 255 / 0.09);
+  --surface: rgb(20 21 29 / 0.6);
+  --surface-strong: rgb(20 21 29 / 0.9);
   --link: #a5b4fc;
 }
 
@@ -49,17 +49,26 @@
 @theme {
   --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The accent face: one italic word in a title, never body text. */
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
 
   /* The page's one tinted main action. White text on it is above 6:1. */
   --color-accent: #4f46e5;
 
-  --animate-enter: enter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-enter: enter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-marquee: marquee 48s linear infinite;
 }
 
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
   }
 }
 
@@ -67,6 +76,8 @@
   html {
     overflow-y: scroll;
     scroll-behavior: smooth;
+    /* Anchored sections clear the fixed top bar. */
+    scroll-padding-top: 6.5rem;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -94,59 +105,130 @@
   }
 
   ::selection {
-    background: rgb(99 102 241 / 0.3);
+    background: rgb(var(--light-1) / 0.3);
   }
 }
 
 /* ---------------------------------------------------------------------------
-   The wallpaper: the colour every clear glass control bends. Radial and linear
-   gradients only — the glass paints those, but not conic gradients, filters,
-   masks or pseudo-elements. Fixed, so a control always has colour behind it.
+   Page lights. Every page has its own four colours (RGB triplets); the
+   wallpaper, ribbons and glows are painted from them. `PageLight` (App.jsx)
+   puts one `light-*` class on <html> — a class change on <html> is what makes
+   the glass re-read the colours behind it, so the swap is instant, not a fade.
+   To re-brand a page, change its four numbers.
    --------------------------------------------------------------------------- */
+:root,
+.light-home {
+  --light-1: 99 102 241;   /* indigo */
+  --light-2: 34 211 238;   /* cyan */
+  --light-3: 244 114 182;  /* pink */
+  --light-4: 251 191 36;   /* amber */
+}
+.light-resume {
+  --light-1: 245 158 11;   /* amber */
+  --light-2: 251 113 133;  /* rose */
+  --light-3: 167 139 250;  /* violet */
+  --light-4: 45 212 191;   /* teal */
+}
+.light-projects {
+  --light-1: 59 130 246;   /* blue */
+  --light-2: 139 92 246;   /* violet */
+  --light-3: 6 182 212;    /* cyan */
+  --light-4: 236 72 153;   /* pink */
+}
+.light-research {
+  --light-1: 16 185 129;   /* emerald */
+  --light-2: 34 211 238;   /* cyan */
+  --light-3: 99 102 241;   /* indigo */
+  --light-4: 163 230 53;   /* lime */
+}
+.light-contact {
+  --light-1: 236 72 153;   /* pink */
+  --light-2: 251 146 60;   /* orange */
+  --light-3: 168 85 247;   /* purple */
+  --light-4: 250 204 21;   /* yellow */
+}
+.light-lost {
+  --light-1: 139 92 246;   /* violet */
+  --light-2: 96 165 250;   /* blue */
+  --light-3: 244 114 182;  /* pink */
+  --light-4: 45 212 191;   /* teal */
+}
+
+/* The wallpaper: the colour every clear glass control bends. Radial gradients
+   only — the glass paints those, but not conic gradients, filters, masks or
+   pseudo-elements. A faint dot field gives the glass a texture to visibly
+   bend. Fixed, so a control always has colour behind it. */
 .wallpaper {
   background:
-    radial-gradient(42rem 34rem at 6% 10%, rgb(45 212 191 / 0.5), transparent 70%),
-    radial-gradient(46rem 36rem at 94% 6%, rgb(129 140 248 / 0.55), transparent 70%),
-    radial-gradient(40rem 40rem at 82% 82%, rgb(244 114 182 / 0.42), transparent 70%),
-    radial-gradient(38rem 30rem at 14% 92%, rgb(251 191 36 / 0.34), transparent 70%),
-    linear-gradient(to right, rgb(15 23 42 / 0.045) 1px, transparent 1px) 0 0 / 56px 56px,
-    linear-gradient(to bottom, rgb(15 23 42 / 0.045) 1px, transparent 1px) 0 0 / 56px 56px,
+    radial-gradient(circle at center, rgb(12 12 16 / 0.08) 1px, transparent 1.6px) 0 0 / 22px 22px,
+    radial-gradient(48rem 38rem at 2% 4%, rgb(var(--light-2) / 0.5), transparent 70%),
+    radial-gradient(54rem 40rem at 98% 0%, rgb(var(--light-1) / 0.5), transparent 70%),
+    radial-gradient(46rem 44rem at 88% 94%, rgb(var(--light-3) / 0.45), transparent 70%),
+    radial-gradient(42rem 34rem at 8% 98%, rgb(var(--light-4) / 0.38), transparent 70%),
     var(--bg);
 }
 
 .dark .wallpaper {
   background:
-    radial-gradient(42rem 34rem at 6% 10%, rgb(20 184 166 / 0.3), transparent 70%),
-    radial-gradient(46rem 36rem at 94% 6%, rgb(99 102 241 / 0.36), transparent 70%),
-    radial-gradient(40rem 40rem at 82% 82%, rgb(217 70 239 / 0.24), transparent 70%),
-    radial-gradient(38rem 30rem at 14% 92%, rgb(245 158 11 / 0.14), transparent 70%),
-    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 56px 56px,
-    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 56px 56px,
+    radial-gradient(circle at center, rgb(255 255 255 / 0.065) 1px, transparent 1.6px) 0 0 / 22px 22px,
+    radial-gradient(48rem 38rem at 2% 4%, rgb(var(--light-2) / 0.28), transparent 70%),
+    radial-gradient(54rem 40rem at 98% 0%, rgb(var(--light-1) / 0.36), transparent 70%),
+    radial-gradient(46rem 44rem at 88% 94%, rgb(var(--light-3) / 0.28), transparent 70%),
+    radial-gradient(42rem 34rem at 8% 98%, rgb(var(--light-4) / 0.16), transparent 70%),
     var(--bg);
 }
 
-/* A band of colour that sits behind a row of glass widgets (stats, status), so
+/* A band of the page's light behind a row of glass widgets (stats, status), so
    their frost has something to bend even where the wallpaper is pale. */
 .ribbon {
   background:
-    radial-gradient(60% 140% at 0% 50%, rgb(45 212 191 / 0.75), transparent 70%),
-    radial-gradient(50% 140% at 50% 50%, rgb(99 102 241 / 0.7), transparent 72%),
-    radial-gradient(60% 140% at 100% 50%, rgb(236 72 153 / 0.65), transparent 70%);
+    radial-gradient(60% 140% at 0% 50%, rgb(var(--light-2) / 0.75), transparent 70%),
+    radial-gradient(50% 140% at 50% 50%, rgb(var(--light-1) / 0.7), transparent 72%),
+    radial-gradient(60% 140% at 100% 50%, rgb(var(--light-3) / 0.7), transparent 70%);
 }
 
 .dark .ribbon {
   background:
-    radial-gradient(60% 140% at 0% 50%, rgb(20 184 166 / 0.55), transparent 70%),
-    radial-gradient(50% 140% at 50% 50%, rgb(99 102 241 / 0.6), transparent 72%),
-    radial-gradient(60% 140% at 100% 50%, rgb(217 70 239 / 0.45), transparent 70%);
+    radial-gradient(60% 140% at 0% 50%, rgb(var(--light-2) / 0.5), transparent 70%),
+    radial-gradient(50% 140% at 50% 50%, rgb(var(--light-1) / 0.6), transparent 72%),
+    radial-gradient(60% 140% at 100% 50%, rgb(var(--light-3) / 0.45), transparent 70%);
+}
+
+/* A whole tile of the page's light: behind a featured image, a call to action
+   or the 404 numerals. */
+.glow {
+  background:
+    radial-gradient(80% 90% at 0% 0%, rgb(var(--light-2) / 0.85), transparent 70%),
+    radial-gradient(80% 90% at 100% 15%, rgb(var(--light-1) / 0.85), transparent 70%),
+    radial-gradient(90% 80% at 60% 100%, rgb(var(--light-3) / 0.8), transparent 70%),
+    rgb(var(--light-1) / 0.3);
+}
+
+.dark .glow {
+  background:
+    radial-gradient(80% 90% at 0% 0%, rgb(var(--light-2) / 0.5), transparent 70%),
+    radial-gradient(80% 90% at 100% 15%, rgb(var(--light-1) / 0.6), transparent 70%),
+    radial-gradient(90% 80% at 60% 100%, rgb(var(--light-3) / 0.45), transparent 70%),
+    rgb(var(--light-1) / 0.16);
 }
 
 /* The page title scale, shared by the Home hero and every interior h1. */
 @utility text-display {
-  font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  font-size: clamp(3rem, 1.5rem + 5.4vw, 6.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
   font-weight: 600;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+
+/* The serif italic accent word inside a title, in the link colour (contrast
+   above 7:1 in both themes). */
+@utility serif-accent {
+  color: var(--link);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  padding-right: 0.06em;
 }

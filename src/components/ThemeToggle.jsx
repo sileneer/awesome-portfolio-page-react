@@ -55,7 +55,8 @@ const ThemeToggle = () => {
         onClick={toggle}
         aria-label={`Theme: ${label}. Switch to ${nextLabel}.`}
         title={`Theme: ${label}`}
-        className="w-10 !px-0"
+        size="lg"
+        className="w-12 !px-0"
       >
         <AppIcon icon={icon} />
       </GlassButton>

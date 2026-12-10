@@ -11,15 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The whole UI is rebuilt on [Liquid Glass UI](https://liquidglass.onemorethink.dev/docs)**
   (WebGL glass components, vendored verbatim into `src/components/liquid-glass/`)
   on **Tailwind CSS v4**. Material-UI, Emotion and Framer Motion are removed.
-- Every page is redesigned: a glass bottom dock and in-page navigators
-  (`GlassButtonGroup`), glass call-to-action buttons, `GlassCard` stat cards over
-  colour ribbons, `GlassTabs` skill categories, a `GlassSelect` project filter, a
-  `GlassDialog` project gallery, toast confirmations for copied contact details,
-  a mailto message composer, and a featured-research spotlight.
+- Every page is redesigned. Each page has its own light: a palette that tints
+  the wallpaper, ribbons and glow tiles (`light-*` classes on `<html>`). Home is a
+  bento grid (current role, featured project, a skills marquee, a contact tile);
+  Projects are wide case-study cards; the Résumé is a dated timeline with a
+  skills cloud; Research has a featured-work spotlight; Contact sets your email
+  large with a one-press glass copy action; the 404 page offers the real pages.
+- Glass throughout: a header with page links (a bottom dock on phones) and
+  in-page navigators (`GlassButtonGroup`), `GlassCard` stat cards, `GlassTabs`
+  skill categories, a `GlassSelect` project filter, a `GlassDialog` project
+  gallery, a `GlassActionButton`, and toast confirmations for copied details.
 - Switching between light and dark mode now turns the page behind a wave of
   colour (`sweepPage`); the theme is applied as a `.dark` class before first paint.
-- New top bar with the brand mark and theme toggle, a back-to-top button, and a
-  soft gradient wallpaper. Fonts are now Geist and Geist Mono.
+- Page titles pair Geist with an Instrument Serif italic accent word; body text
+  is Geist and Geist Mono. A back-to-top button is added.
 - The design-system layer moved from `src/theme/` (MUI theme, tokens, `sx`
   variants) to colour tokens in `src/index.css` plus Tailwind primitives in
   `src/components/ui/` (`Container`, `Panel`, `Pill`, `Label`, `GlassStats`,

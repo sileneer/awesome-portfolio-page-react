@@ -29,7 +29,7 @@ from [UI SDK](https://www.npmjs.com/package/@ui-sdk/react), pinned to the
 version the registry targets.
 
 ### Where the glass is used
-- **Navigation**: the bottom dock and the in-page section navigators are `GlassButtonGroup`s whose items are links
+- **Navigation**: the header (a bottom dock on phones) and the in-page section navigators are `GlassButtonGroup`s whose items are links
 - **Actions**: `GlassButton` for every call to action, copy button and gallery control
 - **Inputs**: `GlassTabs` (skill categories), `GlassSelect` (project filter), `GlassInput` (contact composer)
 - **Overlays**: `GlassDialog` for the project detail view and `GlassToaster` for copy confirmations
@@ -38,8 +38,8 @@ version the registry targets.
 
 ### Design rules
 - Panels holding long content are plain surfaces; glass is reserved for controls and small widgets over colour
-- Glass needs colour behind it to bend: a soft wallpaper and colour "ribbons" sit under the glass widgets
-- Fonts are Geist and Geist Mono; icons are [morphicons](https://www.morphicons.com/) with Lucide icon data (`AppIcon`)
+- Glass needs colour behind it to bend: each page has its own light, a palette that tints the wallpaper, ribbons and glow tiles under the glass widgets
+- Fonts are Geist and Geist Mono, with an Instrument Serif italic accent word in page titles; icons are [morphicons](https://www.morphicons.com/) with Lucide icon data (`AppIcon`)
 - Motion honours `prefers-reduced-motion` throughout
 
 ## 🚀 Quick Start
@@ -101,8 +101,7 @@ See [PORTFOLIO_DATA_STRUCTURE.md](./docs/PORTFOLIO_DATA_STRUCTURE.md) for comple
 src/
 ├── components/
 │   ├── liquid-glass/         # Liquid Glass UI, vendored verbatim — never edit
-│   ├── Navigation.jsx        # Bottom glass dock (GlassButtonGroup of links)
-│   ├── TopBar.jsx            # Brand mark and theme toggle
+│   ├── Navigation.jsx        # Glass header: brand, page links (a bottom dock on phones), theme toggle
 │   ├── ThemeToggle.jsx       # Light / dark / system toggle with a page sweep
 │   ├── Footer.jsx            # Footer with attribution
 │   ├── PageIntro.jsx         # Shared interior header and Home eyebrow styling
@@ -130,7 +129,7 @@ src/
 │   ├── assets.js             # Central asset discovery and deployment-aware URLs
 │   ├── cn.js                 # Class-name joiner
 │   └── experience.js         # Derives years of experience from date strings
-├── index.css                 # Tailwind v4 entry: colour tokens, wallpaper, ribbons
+├── index.css                 # Tailwind v4 entry: colour tokens, page lights, wallpaper, ribbons, glow
 ├── App.jsx                   # Main app component, routing, and data validation
 └── index.jsx                 # Entry point (wraps the app in an error boundary)
 ```
@@ -265,8 +264,8 @@ All page media use the central resolver in `src/utils/assets.js`. See the [resou
 Styling is [Tailwind CSS v4](https://tailwindcss.com/) utility classes; the theme lives in `src/index.css`:
 - **Colours**: `--bg`, `--fg`, `--muted`, `--line`, `--surface` and `--link` are defined for light mode in `:root` and for dark mode in `.dark`, and exposed as Tailwind colours (`bg-bg`, `text-muted`, `border-line`…)
 - **Accent**: `--color-accent` drives the tinted call-to-action buttons
-- **Wallpaper and ribbons**: the `.wallpaper` and `.ribbon` gradients give the glass colour to refract — change their hues to re-brand the page
-- **Typography**: `--font-sans` / `--font-mono` (Geist, loaded in `index.html`) and the fluid `text-display` utility for page titles
+- **Page lights**: each page sets a `light-*` class on `<html>` (`src/App.jsx`); its four colours in `src/index.css` drive the `.wallpaper`, `.ribbon` and `.glow` gradients that the glass refracts — change them to re-brand a page
+- **Typography**: `--font-sans` / `--font-mono` (Geist) and `--font-serif` (Instrument Serif), loaded in `index.html`; the fluid `text-display` utility for page titles and `serif-accent` for their accent word
 - **Glass**: tune the components through their props (`material`, `tint`, `size`) and classes — see the [Liquid Glass docs](https://liquidglass.onemorethink.dev/docs)
 
 ## 🤝 Contributing

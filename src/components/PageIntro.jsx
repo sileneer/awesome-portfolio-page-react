@@ -1,10 +1,13 @@
 import AppIcon from './AppIcon';
 import { cn } from '../utils/cn';
 
-// Page eyebrows are descriptive text, not extra headings in the document outline.
+/**
+ * The eyebrow above every page title: a small plain pill with the page's icon.
+ * Descriptive text, not an extra heading in the document outline.
+ */
 export const PageEyebrow = ({ icon, children, className }) => (
-  <p className={cn('flex items-center gap-2.5 font-mono text-xs font-medium tracking-[0.18em] text-link uppercase', className)}>
-    <span aria-hidden="true" className="grid size-7 place-items-center rounded-full border border-indigo-500/25 bg-indigo-500/10">
+  <p className={cn('inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-3.5 pl-1.5 text-sm font-medium backdrop-blur-md', className)}>
+    <span aria-hidden="true" className="grid size-6 place-items-center rounded-full bg-[rgb(var(--light-1)/0.16)] text-link">
       <AppIcon icon={icon} size={14} />
     </span>
     {children}
@@ -12,18 +15,24 @@ export const PageEyebrow = ({ icon, children, className }) => (
 );
 
 /**
- * The one interior page header: eyebrow, h1 (the shared `text-display` scale),
- * an optional main action beside the title, a description and extra content
- * (usually a GlassStats band) underneath.
+ * The one interior page header: eyebrow, h1 on the shared `text-display`
+ * scale with an optional serif italic `accent` word, then the description with
+ * the page's main action on its trailing edge, then extra content (usually a
+ * GlassStats band).
  */
-const PageIntro = ({ icon, eyebrow, title, description, action, children }) => (
-  <header className="pb-14 motion-safe:animate-enter sm:pb-20">
+const PageIntro = ({ icon, eyebrow, title, accent, description, action, children, className }) => (
+  <header className={cn('pb-16 motion-safe:animate-enter sm:pb-24', className)}>
     <PageEyebrow icon={icon}>{eyebrow}</PageEyebrow>
-    <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-      <h1 className="min-w-0 text-display">{title}</h1>
-      {action && <div className="shrink-0">{action}</div>}
-    </div>
-    {description && <p className="mt-6 max-w-[62ch] text-lg leading-relaxed text-muted">{description}</p>}
+    <h1 className="mt-7 max-w-[14ch] text-display">
+      {title}
+      {accent && <>{' '}<span className="serif-accent">{accent}</span></>}
+    </h1>
+    {(description || action) && (
+      <div className="mt-8 flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
+        {description && <p className="max-w-[58ch] text-lg leading-relaxed text-muted sm:text-xl sm:leading-relaxed">{description}</p>}
+        {action && <div className="shrink-0">{action}</div>}
+      </div>
+    )}
     {children}
   </header>
 );

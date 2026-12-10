@@ -19,34 +19,42 @@ const NotFoundPage = ({ data }) => {
   const otherPages = data.navigation.menuItems.filter((item) => item.path !== '/');
 
   return (
-    <Container className="pt-8 sm:pt-14">
+    <Container className="relative isolate">
+      {/* The numerals are decoration: the eyebrow already says "Error 404". */}
+      <p aria-hidden="true"
+        className="pointer-events-none absolute -top-10 right-4 -z-10 font-serif text-[clamp(9rem,4rem+26vw,24rem)] leading-none tracking-[-0.04em] text-[rgb(var(--light-1)/0.16)] italic select-none sm:right-8 dark:text-[rgb(var(--light-1)/0.22)]">
+        404
+      </p>
       <PageIntro
         icon={Compass}
         eyebrow="Error 404"
-        title="Page not found"
+        title="Page"
+        accent="not found"
         description={`There is no page at ${pathname}. The link may be mistyped, or the page may have moved.`}
-      >
-        <div className="mt-10 flex flex-col items-start gap-8">
+      />
+
+      <div className="glow flex flex-col gap-10 rounded-[40px] p-7 sm:p-12 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col items-start gap-5">
+          <p className="max-w-[22ch] text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] sm:text-[2.25rem]">
+            Let’s get you <span className="serif-accent">somewhere real.</span>
+          </p>
           <GlassButton asChild size="lg" material="tinted" icon={<AppIcon icon={House} />} className="bg-accent text-white">
             <RouterLink to="/">Back to home</RouterLink>
           </GlassButton>
-          {otherPages.length > 0 && (
-            <nav aria-label="Other pages" className="relative isolate max-w-full">
-              <Label className="mb-3">Or try one of these</Label>
-              <div className="relative isolate">
-                <div aria-hidden="true" className="ribbon absolute inset-x-0 -inset-y-3 -z-10 rounded-[40px]" />
-                <GlassButtonGroup aria-label="Pages" material="clear" size="lg" className="max-w-full flex-wrap">
-                  {otherPages.map((item) => (
-                    <GlassButtonGroupItem key={item.path} asChild>
-                      <RouterLink to={item.path}>{item.name}</RouterLink>
-                    </GlassButtonGroupItem>
-                  ))}
-                </GlassButtonGroup>
-              </div>
-            </nav>
-          )}
         </div>
-      </PageIntro>
+        {otherPages.length > 0 && (
+          <nav aria-label="Other pages" className="max-w-full">
+            <Label className="mb-3 text-fg/70">Or try one of these</Label>
+            <GlassButtonGroup aria-label="Pages" size="lg" className="max-w-full flex-wrap bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white">
+              {otherPages.map((item) => (
+                <GlassButtonGroupItem key={item.path} asChild>
+                  <RouterLink to={item.path}>{item.name}</RouterLink>
+                </GlassButtonGroupItem>
+              ))}
+            </GlassButtonGroup>
+          </nav>
+        )}
+      </div>
     </Container>
   );
 };

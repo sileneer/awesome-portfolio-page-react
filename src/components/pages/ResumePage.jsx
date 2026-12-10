@@ -18,9 +18,9 @@ import { resolveAsset } from '../../utils/assets';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 
-// Anchor target + consistent vertical rhythm for each résumé section.
-const Section = ({ id, icon, title, children }) => (
-  <section id={id} className="scroll-mt-8 [&+&]:mt-24">
+// Anchor target for each résumé section; the column's gap sets the rhythm.
+const Section = ({ id, icon, title, children, className }) => (
+  <section id={id} className={className}>
     <SectionHeading icon={icon}>{title}</SectionHeading>
     {children}
   </section>
@@ -40,29 +40,27 @@ const CompanyLogo = ({ source, company }) => {
   );
 };
 
-// Single-rail timeline: one rail on the left with full-width panels, so the eye
-// reads straight down.
+// The timeline: dates in the left column (serif, like a margin note), each
+// role a panel on the right, joined by a rail of the page's light.
 const ExperienceTimeline = ({ experience }) => (
-  <ol className="relative flex flex-col gap-6 pl-8 sm:pl-10">
-    <span aria-hidden="true" className="absolute top-4 bottom-4 left-[7px] w-0.5 rounded-full bg-gradient-to-b from-teal-400 via-indigo-500 to-fuchsia-500 opacity-60" />
+  <ol className="relative flex flex-col gap-5">
+    <span aria-hidden="true" className="absolute top-6 bottom-6 left-[9.5rem] hidden w-px bg-[linear-gradient(to_bottom,rgb(var(--light-1)/0.7),rgb(var(--light-3)/0.5),transparent)] sm:block" />
     {experience.map((exp, index) => {
       const achievements = list(exp?.achievements);
       return (
-        <li key={`${exp.company}-${index}`} className="relative">
-          <span aria-hidden="true" className="absolute top-8 -left-8 size-4 rounded-full border-[3px] border-indigo-500 bg-bg shadow-[0_0_0_4px_rgb(99_102_241/0.15)] sm:-left-10" />
+        <li key={`${exp.company}-${index}`} className="relative grid gap-3 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-10">
+          <div className="sm:pt-7 sm:text-right">
+            {exp.dates && <p className="font-serif text-[1.375rem] leading-tight text-fg/85 italic tabular-nums">{exp.dates}</p>}
+            {exp.type && <p className="mt-1 text-sm text-muted">{exp.type}</p>}
+          </div>
+          <span aria-hidden="true" className="absolute top-9 left-[9.5rem] hidden size-3 -translate-x-1/2 rounded-full bg-[rgb(var(--light-1))] ring-4 ring-[rgb(var(--light-1)/0.2)] sm:block" />
           <Panel as="article" className="p-6 sm:p-8">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex min-w-0 items-start gap-4">
-                {exp.logo && <CompanyLogo source={exp.logo} company={exp.company} />}
-                <div className="min-w-0 [overflow-wrap:anywhere]">
-                  <h3 className="text-xl font-semibold tracking-tight">{exp.role}</h3>
-                  <p className="mt-0.5 font-medium text-fg/80">
-                    {exp.company}
-                    {exp.type && <span className="text-muted"> · {exp.type}</span>}
-                  </p>
-                </div>
+            <div className="flex min-w-0 items-start gap-4">
+              {exp.logo && <CompanyLogo source={exp.logo} company={exp.company} />}
+              <div className="min-w-0 [overflow-wrap:anywhere]">
+                <h3 className="text-[1.375rem] leading-snug font-semibold tracking-tight">{exp.role}</h3>
+                <p className="mt-0.5 text-lg font-medium text-fg/75">{exp.company}</p>
               </div>
-              {exp.dates && <Pill tone="accent" className="shrink-0 self-start tabular-nums">{exp.dates}</Pill>}
             </div>
             {exp.location && (
               <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
@@ -70,12 +68,12 @@ const ExperienceTimeline = ({ experience }) => (
                 <span>{exp.location}</span>
               </p>
             )}
-            <p className="mt-4 max-w-[68ch] leading-relaxed text-muted">{exp.description}</p>
+            <p className="mt-5 max-w-[68ch] leading-relaxed text-muted">{exp.description}</p>
             {achievements.length > 0 && (
               <ul className="mt-5 flex flex-col gap-2.5">
                 {achievements.map((achievement, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-[15px]">
-                    <AppIcon icon={CircleCheck} size={16} className="mt-0.5 shrink-0 text-emerald-500" />
+                  <li key={i} className="flex items-start gap-2.5">
+                    <AppIcon icon={CircleCheck} size={17} className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span>{achievement}</span>
                   </li>
                 ))}
@@ -103,7 +101,10 @@ const EducationCard = ({ edu }) => {
   const subtitle = [edu?.institution, edu?.location].filter(Boolean).join(' · ');
   return (
     <Panel as="article" className="h-full p-6 sm:p-8">
-      <h3 className="text-xl font-semibold tracking-tight [overflow-wrap:anywhere]">{edu?.degree}</h3>
+      <span aria-hidden="true" className="mb-5 grid size-11 place-items-center rounded-2xl bg-[rgb(var(--light-1)/0.14)] text-link">
+        <AppIcon icon={GraduationCap} size={20} />
+      </span>
+      <h3 className="text-[1.375rem] leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]">{edu?.degree}</h3>
       {subtitle && <p className="mt-1 font-medium text-fg/80">{subtitle}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         {edu?.dates && <Pill tone="accent" className="tabular-nums">{edu.dates}</Pill>}
@@ -127,7 +128,7 @@ const CredentialGrid = ({ items, icon }) => (
       return (
         <li key={`${title}-${index}`}>
           <Panel className="flex h-full items-start gap-4 p-5">
-            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-amber-400/25 to-rose-400/20 text-amber-600 dark:text-amber-300">
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,rgb(var(--light-1)/0.25),rgb(var(--light-2)/0.2))] text-fg">
               <AppIcon icon={icon} size={20} />
             </span>
             <div className="min-w-0">
@@ -146,28 +147,37 @@ const CredentialGrid = ({ items, icon }) => (
   </ul>
 );
 
-// The skill cloud. With a few categories, GlassTabs switches the cloud in place
-// ("switching a view in place, two to five short options"); the lens travels
-// between them. Otherwise, a plain cloud.
+// The skill cloud, on a panel of the page's light: with a few categories,
+// GlassTabs switches the cloud in place ("switching a view in place, two to
+// five short options") and its lens has colour to bend. Otherwise, a cloud.
 const SkillCloud = ({ skills, categories }) => {
   const usable = list(categories).filter((c) => list(c.items).length > 0);
   const [view, setView] = useState('all');
   const tabs = usable.length > 0 && usable.length <= 4;
   const shown = !tabs || view === 'all' ? skills : (usable.find((c) => c.category === view)?.items ?? skills);
   return (
-    <>
+    <div className="glow rounded-3xl p-5 sm:p-8">
       {tabs && (
         <div className="mb-6 max-w-full overflow-x-auto py-1">
           <GlassTabs
             aria-label="Skill category"
+            size="lg"
+            // A frosted track: the labels read on it, whatever colour is behind.
+            className="!bg-white/70 dark:!bg-neutral-950/55"
             value={view}
             onValueChange={(next) => next && setView(next)}
             options={[{ value: 'all', label: 'All' }, ...usable.map((c) => ({ value: c.category, label: c.category }))]}
           />
         </div>
       )}
-      <PillList key={view} items={shown} tone="accent" className="motion-safe:animate-enter" label="Skills" />
-    </>
+      <ul key={view} aria-label="Skills" className="flex flex-wrap gap-2 motion-safe:animate-enter">
+        {shown.map((skill) => (
+          <li key={skill}>
+            <span className="inline-flex items-center rounded-full bg-surface-strong px-4 py-2 text-[15px] font-medium shadow-[0_1px_2px_rgb(12_12_16/0.08)]">{skill}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 };
 
@@ -187,9 +197,9 @@ const ResumePage = ({ data }) => {
     education.length && { id: 'education', label: 'Education', icon: GraduationCap },
     skills.length && { id: 'skills', label: 'Skills', icon: Code },
     languages.length && { id: 'languages', label: 'Languages', icon: Languages },
+    interests.length && { id: 'interests', label: 'Interests', icon: Sparkles },
     certifications.length && { id: 'certifications', label: 'Certifications', icon: Award },
     awards.length && { id: 'awards', label: 'Awards', icon: Trophy },
-    interests.length && { id: 'interests', label: 'Interests', icon: Sparkles },
   ].filter(Boolean);
 
   const years = yearsOfExperience(experience);
@@ -203,11 +213,12 @@ const ResumePage = ({ data }) => {
   const cv = resume.cvDownload ? resolveAsset(resume.cvDownload) : '';
 
   return (
-    <Container className="pt-8 sm:pt-14">
+    <Container>
       <PageIntro
         icon={Briefcase}
         eyebrow="Experience & skills"
         title="Résumé"
+        accent="at a glance"
         description={summary}
         action={cv && (
           <GlassButton asChild size="lg" material="tinted" iconPosition="start" icon={<AppIcon icon={Download} />} className="bg-accent text-white">
@@ -218,12 +229,15 @@ const ResumePage = ({ data }) => {
         {stats.length > 0 && <GlassStats items={stats} className="mt-14" />}
       </PageIntro>
 
-      <div className="grid items-start gap-12 md:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16">
+      <div className="grid items-start gap-12 md:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-14">
         {sections.length > 1 ? (
-          <InPageNav items={sections} ariaLabel="Résumé sections" className="sticky top-8 hidden md:block" />
+          <div className="sticky top-28 hidden md:block">
+            <Label className="mb-3 pl-1">On this page</Label>
+            <InPageNav items={sections} ariaLabel="Résumé sections" />
+          </div>
         ) : <span className="hidden md:block" />}
 
-        <div className="min-w-0">
+        <div className="flex min-w-0 flex-col gap-24">
           {experience.length > 0 && (
             <Section id="experience" icon={Briefcase} title="Experience">
               <ExperienceTimeline experience={experience} />
@@ -241,10 +255,19 @@ const ResumePage = ({ data }) => {
               <SkillCloud skills={skills} categories={resume.skillCategories} />
             </Section>
           )}
-          {languages.length > 0 && (
-            <Section id="languages" icon={Languages} title="Languages">
-              <PillList items={languages} tone="accent" label="Languages" />
-            </Section>
+          {(languages.length > 0 || interests.length > 0) && (
+            <div className="grid gap-x-5 gap-y-24 lg:grid-cols-2">
+              {languages.length > 0 && (
+                <Section id="languages" icon={Languages} title="Languages">
+                  <Panel className="p-6 sm:p-7"><PillList items={languages} tone="accent" label="Languages" /></Panel>
+                </Section>
+              )}
+              {interests.length > 0 && (
+                <Section id="interests" icon={Sparkles} title="Interests">
+                  <Panel className="p-6 sm:p-7"><PillList items={interests} tone="accent" label="Interests" /></Panel>
+                </Section>
+              )}
+            </div>
           )}
           {certifications.length > 0 && (
             <Section id="certifications" icon={Award} title="Certifications">
@@ -254,11 +277,6 @@ const ResumePage = ({ data }) => {
           {awards.length > 0 && (
             <Section id="awards" icon={Trophy} title="Awards">
               <CredentialGrid items={awards} icon={Trophy} />
-            </Section>
-          )}
-          {interests.length > 0 && (
-            <Section id="interests" icon={Sparkles} title="Interests">
-              <PillList items={interests} tone="accent" label="Interests" />
             </Section>
           )}
         </div>
