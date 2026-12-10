@@ -1,10 +1,23 @@
 name: Release
 
-# On a v* tag: verify (lint/test/build), attach the built site as a zip,
-# and publish a GitHub Release with auto-generated notes.
+# Verify (lint/test/build), attach the built site as a zip, and publish a
+# GitHub Release whose notes are the version's CHANGELOG section.
+#
+# Normally called by release-pr.yml when a release PR is merged; it creates
+# the tag on the merge commit. Pushing a v* tag by hand still works too.
 on:
   push:
     tags: ['v*']
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag to create, e.g. v2.4.0
+        required: true
+        type: string
+      target:
+        description: Commit to tag and release
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -12,8 +25,13 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      TARGET: ${{ inputs.target }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.target || github.ref }}
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -25,11 +43,16 @@ jobs:
       - name: Zip the built site
         run: |
           cd build
-          zip -r "../awesome-portfolio-page-react-${GITHUB_REF_NAME}.zip" .
+          zip -r "../awesome-portfolio-page-react-${TAG}.zip" .
+      - name: Release notes from CHANGELOG.md
+        run: node scripts/release.mjs notes "${TAG#v}" > notes.md || true
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            "awesome-portfolio-page-react-${GITHUB_REF_NAME}.zip" \
-            --verify-tag --generate-notes
+          if [ -s notes.md ]; then notes=(--notes-file notes.md); else notes=(--generate-notes); fi
+          # From release-pr.yml the tag does not exist yet: create it on the
+          # merge commit. From a pushed tag, release exactly that tag.
+          if [ -n "$TARGET" ]; then where=(--target "$TARGET"); else where=(--verify-tag); fi
+          gh release create "$TAG" "awesome-portfolio-page-react-${TAG}.zip" \
+            --title "$TAG" "${where[@]}" "${notes[@]}"
