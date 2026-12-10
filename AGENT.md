@@ -44,9 +44,12 @@ step — edit here and every agent picks it up.
   <noreply@anthropic.com>`), so always pass the maintainer's identity
   explicitly on every history-writing command (`commit`, `rebase`,
   `cherry-pick`, `merge`): `git -c user.name=<name> -c user.email=<email>
-  commit ...`. Take both from the maintainer's own commits (`git log
-  --format='%an <%ae>' --author=noreply.github.com`) — it is their public
-  GitHub noreply address. Do not write it into this file. Check
+  commit ...`. Take both from the maintainer's own commits (`git log -1
+  --format='%an <%ae>' --perl-regexp
+  --author='^(?!.*(\[bot\]|dependabot)).*noreply\.github\.com'`) — it is their
+  public GitHub noreply address. Bots (`github-actions[bot]`, dependabot) also
+  use noreply addresses and author commits on `master`, so the filter must
+  exclude them. Do not write it into this file. Check
   `git log --format='%an <%ae> | %cn <%ce>'` before pushing.
 - **Never add AI attribution.** No `Co-Authored-By: Claude ...` trailer, no
   "🤖 Generated with Claude Code" line, no session link, no equivalent for
