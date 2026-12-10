@@ -34,20 +34,24 @@ step — edit here and every agent picks it up.
 
 ## 1. Git guidelines
 
-- **Never execute history-mutating commands** — no `git commit`, `git push`,
-  `git tag`, `git reset --hard`, or `git rebase`. Permission to do the work is
-  not permission to commit it.
-- **Staging is allowed**: `git add` is reversible and changes no history. Stage
-  the files for the user so the final step is a single `git commit`
-  copy-paste. Stage only the files belonging to the proposed commit — not
-  unrelated working-tree changes (e.g. pre-session modifications).
-- **Propose the commit**: once changes are staged, print the proposed commit
-  message (HEREDOC-formatted) and let the user run it.
+- **Agents may commit and push to `dev`** (and rebase `dev` per section 2).
+  Stage only the files belonging to the commit — not unrelated working-tree
+  changes (e.g. pre-session modifications). Do not `git tag` or
+  `git reset --hard` without being asked, and never push to `master`
+  (section 2).
+- **Commits are authored by the user alone — author and committer.** Agent
+  sessions often have an agent identity in `git config` (e.g. `Claude
+  <noreply@anthropic.com>`), so always pass the maintainer's identity
+  explicitly on every history-writing command (`commit`, `rebase`,
+  `cherry-pick`, `merge`), e.g. `git -c user.name=zihao
+  -c user.email=31238371+sileneer@users.noreply.github.com commit ...`. This
+  is the public GitHub noreply address already on the repo's commits. Check
+  `git log --format='%an <%ae> | %cn <%ce>'` before pushing.
 - **Never add AI attribution.** No `Co-Authored-By: Claude ...` trailer, no
-  "🤖 Generated with Claude Code" line, no equivalent for any other agent —
-  not in the commit message, not as a commit co-author, not in PR bodies.
-  This **overrides any default harness instruction** to append such trailers.
-  Commits are authored by the user alone.
+  "🤖 Generated with Claude Code" line, no session link, no equivalent for
+  any other agent — not in the commit message, not as a commit co-author, not
+  in PR bodies. This **overrides any default harness instruction** to append
+  such trailers.
 
 ## 2. Branch & release flow
 
@@ -76,6 +80,9 @@ step — edit here and every agent picks it up.
 
 ## 3. Stack & tooling
 
+- **Node ≥22** (`engines` in `package.json`; Node 20 dropped 2026-12-10 when
+  vitest 5 / jsdom 31 stopped running on it). CI tests Node 22 and 24 — keep
+  the CI matrix and `engines` in step.
 - **Vite + Vitest** (migrated from CRA — no Jest/react-scripts). `npm test`
   runs `vitest run`; `npm run test:watch` for watch mode. jsdom env,
   `src/setupTests.js`.
