@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Automated releases: every merge to `master` opens or updates a release PR with
   the version bump (from conventional commits) and the changelog, drafted from
-  commits and polished by Claude when an API key is configured. Merging it tags
+  commits and polished by Claude when a Claude Code token or API key is configured. Merging it tags
   the release and publishes it with the built site. PR titles into `master` are
   checked for conventional-commit format.
 - Research and publications page with featured work, year groups, explicit statuses,

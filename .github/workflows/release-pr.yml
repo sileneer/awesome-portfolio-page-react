@@ -8,7 +8,8 @@ name: Release PR
 #   the version from the conventional commits since the last tag, moves the
 #   CHANGELOG [Unreleased] entries under the new version, adds entries
 #   generated from the commits, and has Claude dedupe and polish them (only
-#   when the ANTHROPIC_API_KEY secret is set). Merging the PR is the release.
+#   when a CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret is set).
+#   Merging the PR is the release.
 #
 # Only the template repository itself releases: portfolios generated from the
 # template, and forks, skip every job.
@@ -95,15 +96,21 @@ jobs:
 
       - name: Polish the changelog with Claude
         if: steps.plan.outputs.version != ''
+        # Either secret works. CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`)
+        # uses a Claude subscription; ANTHROPIC_API_KEY is a Claude Console key.
         env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::notice::ANTHROPIC_API_KEY is not set; keeping the generated changelog draft."
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            npm install --global --no-audit --no-fund @anthropic-ai/claude-code
+          elif [ -n "$ANTHROPIC_API_KEY" ]; then
+            npm ci --no-audit --no-fund
+            npm install --no-save --no-audit --no-fund @anthropic-ai/sdk
+          else
+            echo "::notice::Neither CLAUDE_CODE_OAUTH_TOKEN nor ANTHROPIC_API_KEY is set; keeping the generated changelog draft."
             exit 0
           fi
-          npm ci --no-audit --no-fund
-          npm install --no-save --no-audit --no-fund @anthropic-ai/sdk
           node scripts/polish-changelog.mjs "${{ steps.plan.outputs.version }}"
 
       - name: Push the release branch
