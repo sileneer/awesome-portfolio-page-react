@@ -13,7 +13,7 @@
 - **💼 Projects Showcase**: Technology filter (glass select) and project cards with a glass detail dialog (screenshot gallery, role/duration, technologies, and links)
 - **📚 Research & Publications**: Year-grouped papers, explicit statuses, featured work, expandable abstracts, citation copying, research projects, and an optional Home preview
 - **📞 Contact Page**: Copyable contact methods with toast confirmations, a mailto message composer, an at-a-glance stat strip (reply time, location, availability), and a social links list
-- **🎨 Theme System**: Three-state preference (light / dark / system) with live OS-theme following; switching light ↔ dark turns the whole page behind a wave of colour
+- **🎨 Theme System**: Follows the OS theme until you choose; the toggle switches light ↔ dark and turns the whole page behind a wave of colour both ways
 - **♿ Accessible**: Clean heading hierarchy, ARIA attributes, focus states, and reduced-motion support
 - **⚙️ Fully Customizable**: All content driven by simple JSON configuration files
 - **🔒 Data Validation**: Zod schemas validate the JSON at startup, with a friendly error screen if something is off
@@ -102,7 +102,7 @@ src/
 ├── components/
 │   ├── liquid-glass/         # Liquid Glass UI, vendored verbatim — never edit
 │   ├── Navigation.jsx        # Glass header: brand (photo or initials), page links (a bottom dock on phones), theme toggle
-│   ├── ThemeToggle.jsx       # Light / dark / system toggle with a page sweep
+│   ├── ThemeToggle.jsx       # Light ↔ dark switch with a page sweep
 │   ├── Footer.jsx            # Footer with attribution
 │   ├── PageIntro.jsx         # Shared interior header and Home eyebrow styling
 │   ├── SectionHeading.jsx    # Shared icon + gradient section heading

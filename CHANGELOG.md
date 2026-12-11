@@ -41,6 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   columns), languages and interests move into the sticky aside beside the
   section nav, the skills tile gains a headline count, and certifications and
   awards share one "Recognition" panel.
+- The theme button is now a light ↔ dark switch, so every press changes the
+  page and plays the wave of colour, going light as well as going dark. The
+  site still follows your system theme until you press it.
 - The design-system layer moved from `src/theme/` (MUI theme, tokens, `sx`
   variants) to colour tokens in `src/index.css` plus Tailwind primitives in
   `src/components/ui/` (`Container`, `Panel`, `Pill`, `Label`, `GlassStats`,

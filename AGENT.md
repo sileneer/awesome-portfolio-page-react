@@ -261,6 +261,13 @@ per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
   light ↔ dark switch plays `sweepPage` — reserve sweeps for "the one step
   that changes everything", never for ordinary navigation. `sweepPage`
   returns `false` when it cannot play; then apply the change directly.
+  `ThemeToggle` is a two-way light ↔ dark switch, not a light → dark →
+  system cycle: a "system" step that matched the mode on screen changed
+  nothing, so a press seemed dead and dark → light seemed to have no wave.
+  The site follows the OS until the first press (`preference: 'system'`).
+  When checking the sweep headlessly, wait several seconds between presses:
+  under SwiftShader a sweep is still playing for a while, and `sweepPage`
+  refuses a second one until it ends.
 - **Typography**: page titles use `text-display` through `PageIntro` (Home
   uses the same utility); section headings use `SectionHeading` with
   `variant="section"` (page-level h2 under a hairline rule, its icon quiet on
