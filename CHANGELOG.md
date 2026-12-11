@@ -33,8 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   white pill, and moving to another page slides it there as a glass lens
   that bends the labels it passes.
 - The header mark shows your profile photo (`personalInfo.photo`), falling back
-  to your initials. The colour band behind stat cards is blurred into a soft
-  glow, and Home's project and technology counts no longer carry a "+".
+  to your initials. The colour band behind stat cards and the frame of light
+  around the Home portrait are blurred into soft glows, and Home's project and
+  technology counts no longer carry a "+".
 - The design-system layer moved from `src/theme/` (MUI theme, tokens, `sx`
   variants) to colour tokens in `src/index.css` plus Tailwind primitives in
   `src/components/ui/` (`Container`, `Panel`, `Pill`, `Label`, `GlassStats`,

@@ -33,11 +33,12 @@ const PageButton = ({ to, children, ...props }) => {
   );
 };
 
-// The portrait: a tall photo over the page's light, with a small glass status
+// The portrait: a tall photo over a blurred glow of the page's light (no hard
+// frame, as the stats band), with a small glass status
 // card over its lower edge — clear glass over imagery, where the bend shows.
 const Portrait = ({ photo, name, location }) => (
   <div className="relative mx-auto w-full max-w-[26rem] motion-safe:animate-enter [animation-delay:120ms] lg:mx-0 lg:max-w-none">
-    <div aria-hidden="true" className="glow absolute -inset-3 rounded-[48px] opacity-80" />
+    <div aria-hidden="true" className="glow absolute -inset-3 rounded-[48px] opacity-80 blur-[36px]" />
     <img
       src={photo}
       alt={`Portrait of ${name}`}
