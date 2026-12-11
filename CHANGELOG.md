@@ -41,6 +41,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   columns), languages and interests move into the sticky aside beside the
   section nav, the skills tile gains a headline count, and certifications and
   awards share one "Recognition" panel.
+- The Research page is redesigned to match the Résumé: stats under the
+  intro, the section nav first in the sticky aside, and publications (by
+  year) and research projects in the same ledger as experience and
+  education, each title set over its venue or group in serif italic. The
+  ledger is a shared primitive, `src/components/ui/Ledger.jsx`.
 - The theme button is now a light ↔ dark switch, so every press changes the
   page and plays the wave of colour, going light as well as going dark. The
   site still follows your system theme until you press it.

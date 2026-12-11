@@ -13,12 +13,12 @@ import Pill, { PillList } from '../ui/Pill';
 import Label from '../ui/Label';
 import GlassStats from '../ui/GlassStats';
 import InPageNav from '../ui/InPageNav';
-import { yearsOfExperience } from '../../utils/experience';
+import { Ledger, LedgerRow, LedgerDates, LedgerTitle } from '../ui/Ledger';
+import { yearsOfExperience, isCurrent } from '../../utils/experience';
 import { resolveAsset } from '../../utils/assets';
 import { cn } from '../../utils/cn';
 
 const list = (value) => (Array.isArray(value) ? value : []);
-const isCurrent = (dates) => typeof dates === 'string' && /present|now|current/i.test(dates);
 
 // Anchor target for each résumé section; the column's gap sets the rhythm.
 const Section = ({ id, icon, title, children, className }) => (
@@ -42,56 +42,15 @@ const CompanyLogo = ({ source, company }) => {
   );
 };
 
-/*
- * The ledger: one plain panel, a row per entry split by hairlines, the dates
- * in a narrow margin column and the entry beside them — the same rhythm as
- * the Research year list. Experience and Education both use it, so the two
- * read as one document.
- */
-const Ledger = ({ children, label }) => (
-  <Panel as="ol" aria-label={label} className="divide-y divide-line">{children}</Panel>
-);
-
-const LedgerRow = ({ dates, current, meta, children }) => (
-  <li className="grid gap-x-10 gap-y-4 px-6 py-8 sm:px-9 sm:py-10 md:grid-cols-[9rem_minmax(0,1fr)]">
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 md:flex-col md:items-start">
-      {dates && (
-        <p className="flex items-center gap-2 text-[15px] font-semibold tabular-nums">
-          {current && (
-            <span aria-hidden="true" className="relative flex size-2">
-              <span className="absolute inset-0 rounded-full bg-emerald-500 motion-safe:animate-ping motion-safe:opacity-60" />
-              <span className="relative size-2 rounded-full bg-emerald-500" />
-            </span>
-          )}
-          {dates}
-        </p>
-      )}
-      {meta}
-    </div>
-    <div className="min-w-0 [overflow-wrap:anywhere]">{children}</div>
-  </li>
-);
-
-// Who and where: the title in the sans, the place in the serif italic used
-// for page-title accents (Home's "Currently" tile sets a role the same way).
-const EntryTitle = ({ title, place, logo }) => (
-  <div className="flex min-w-0 items-start gap-4">
-    {logo}
-    <div className="min-w-0">
-      <h3 className="text-[1.375rem] leading-snug font-semibold tracking-tight sm:text-2xl">{title}</h3>
-      {place && <p className="mt-0.5 font-serif text-xl text-fg/70 italic">{place}</p>}
-    </div>
-  </div>
-);
-
 const Experience = ({ experience }) => (
   <Ledger label="Roles">
     {experience.map((exp, index) => {
       const achievements = list(exp?.achievements);
       const current = isCurrent(exp?.dates);
       return (
-        <LedgerRow key={`${exp.company}-${index}`} dates={exp.dates} current={current} meta={(
+        <LedgerRow key={`${exp.company}-${index}`} margin={(
           <>
+            <LedgerDates dates={exp.dates} current={current} />
             {current && <Pill tone="accent">Current</Pill>}
             {exp.type && <p className="text-sm text-muted">{exp.type}</p>}
             {exp.location && (
@@ -102,7 +61,7 @@ const Experience = ({ experience }) => (
             )}
           </>
         )}>
-          <EntryTitle title={exp.role} place={exp.company}
+          <LedgerTitle title={exp.role} place={exp.company}
             logo={exp.logo && <CompanyLogo source={exp.logo} company={exp.company} />} />
           {exp.description && <p className="mt-5 max-w-[68ch] leading-relaxed text-muted">{exp.description}</p>}
           {achievements.length > 0 && (
@@ -138,8 +97,8 @@ const Education = ({ education }) => (
       const place = [edu?.institution, edu?.location].filter(Boolean).join(' · ');
       const hasLists = list(edu?.coursework).length > 0 || list(edu?.extracurriculars).length > 0;
       return (
-        <LedgerRow key={`${edu.degree}-${index}`} dates={edu.dates} current={isCurrent(edu?.dates)}>
-          <EntryTitle title={edu.degree} place={place} />
+        <LedgerRow key={`${edu.degree}-${index}`} margin={<LedgerDates dates={edu.dates} current={isCurrent(edu?.dates)} />}>
+          <LedgerTitle title={edu.degree} place={place} />
           {(edu?.gpa || edu?.grade) && (
             <div className="mt-4 flex flex-wrap gap-2">
               {edu?.grade && <Pill tone="success">{edu.grade}</Pill>}

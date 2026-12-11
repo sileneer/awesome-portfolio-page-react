@@ -12,3 +12,6 @@ export const yearsOfExperience = (experience) => {
   const diff = new Date().getFullYear() - Math.min(...years);
   return diff > 0 ? diff : 0;
 };
+
+/** Whether a date range is still under way ("2023 - Present", "2025 – now"). */
+export const isCurrent = (dates) => typeof dates === 'string' && /present|now|current/i.test(dates);

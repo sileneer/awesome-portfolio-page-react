@@ -156,11 +156,11 @@ src/
 - Click a card to open a detail dialog with a screenshot gallery, full description, and links (source code / live demo)
 
 ### Research Page
-- Research statement, interest tags, and optional academic profile links
-- Featured paper or research project linking to its full entry
-- Publications grouped newest first, with ordered authors, venue, type, and status
+- Research statement, at-a-glance stats (publications, published, projects, topics), and a sticky aside with the section navigator, research areas, and academic profile links
+- Featured paper or research project, on a tile of colour, linking to its full entry
+- Publications as a ledger grouped by year, newest first, with ordered authors, venue, type, and status
 - Inline abstract disclosures, supplied BibTeX copying, and optional resource links
-- Research-project cards with questions, contributions, and collaborators
+- Research projects in the same ledger: dates and status in the margin, then the research question, your contribution, and collaborators
 - Year/type/topic filters for five or more entries when there are meaningful choices
 - Empty sections work without fabricated content; edit `src/data/research.json` to add your work
 - Home preview appears when content and a research route are configured

@@ -193,8 +193,12 @@ hand-rolling:
   `Panel` (the one plain surface for long content: a hairline border and a
   1 px shadow, never a large drop shadow), `Pill` / `PillList` (the one tag treatment), `Label` (the one
   mono overline), `EmptyState`, `AvailabilityDot`, `FilterSelect` (native
-  select), `GlassStats` (stat cards: `GlassCard`s over a colour ribbon) and
-  `InPageNav` (scrollspy nav as a vertical `GlassButtonGroup` of links).
+  select), `GlassStats` (stat cards: `GlassCard`s over a colour ribbon),
+  `InPageNav` (scrollspy nav as a vertical `GlassButtonGroup` of links), and
+  `Ledger` (`Ledger`, `LedgerRow`, `LedgerDates`, `LedgerTitle`: the one
+  long-list layout — a `Panel` split by hairlines, a `9rem` margin column
+  for dates/years/status, the title over its place in serif italic; Résumé
+  experience and education, Research publications by year and projects).
   `GlassStats` is two-up on phones (a lone last card spans both columns);
   every stat carries an icon.
 
@@ -332,14 +336,16 @@ per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
   - Contact shows the primary email once, as the large hero link; "Other
     ways" lists only the alternate email and phone (the tests require each
     contact detail to appear exactly once).
-  - The Research in-page aside also carries research areas and profile
-    links; the Résumé aside carries languages and interests (as mono-label
-    `h2`s with pills), so its nav lists only the main column's sections.
-    Only the `InPageNav` widget itself is shared between them.
-  - Résumé Experience and Education share one ledger (`Ledger`/`LedgerRow`
-    in `ResumePage.jsx`): a `Panel` list split by hairlines, dates in a
-    `9rem` margin column. Certifications and Awards sit in one "Recognition"
-    panel, each keeping its own heading and `#certifications`/`#awards` id.
+  - Résumé and Research share one page shape: intro and stats, then a
+    `14rem` sticky aside (nav first, then short facts as mono-label `h2`s)
+    beside a main column of ledgers. On phones the nav is hidden and the
+    aside moves after the main column. The asides differ in their facts:
+    the Research one carries research areas and profile links, the Résumé
+    one languages and interests (so its nav lists only the main column).
+  - Résumé Certifications and Awards sit in one "Recognition" panel, each
+    keeping its own heading and `#certifications`/`#awards` id.
+  - The Research tests expect the only `h3`s to be the publication years and
+    project titles (publications are `h4`): keep other headings off `h3`.
 - **Unknown URLs** render `NotFoundPage` (the `*` route in `App.jsx`), never
   a silent redirect to Home. It is not registered in `PAGE_COMPONENTS`
   because navigation.json must not be able to address it.
