@@ -5,6 +5,7 @@ import { GlassButton } from '@/components/liquid-glass';
 import { sweepFrom, sweepPage, warmSweep } from '@/components/liquid-glass/glass-sweep';
 import AppIcon from './AppIcon';
 import { ThemeContext } from '../context/ThemeContext';
+import { useHydrated } from '../utils/useHydrated';
 
 // What the button shows (the mode now) and where a press takes it.
 const MODES = {
@@ -33,6 +34,7 @@ const WAVES = {
  */
 const ThemeToggle = () => {
   const { mode, setPreference } = useContext(ThemeContext);
+  const hydrated = useHydrated();
   const ref = useRef(null);
   const { icon, label, next } = MODES[mode] ?? MODES.light;
   const nextLabel = MODES[next].label.toLowerCase();
@@ -59,7 +61,9 @@ const ThemeToggle = () => {
         size="lg"
         className="w-12 !px-0"
       >
-        <AppIcon icon={icon} />
+        {/* Keyed on hydration: the prerendered sun is swapped for the real
+            icon at once, not morphed into it as a press would. */}
+        <AppIcon key={hydrated ? 'live' : 'prerendered'} icon={icon} />
       </GlassButton>
     </span>
   );

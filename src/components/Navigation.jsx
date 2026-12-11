@@ -5,7 +5,7 @@ import AppIcon from './AppIcon';
 import ThemeToggle from './ThemeToggle';
 import Container from './ui/Container';
 import { cn } from '../utils/cn';
-import { resolveAsset } from '../utils/assets';
+import { resolveAsset, resolveSrcSet } from '../utils/assets';
 
 // Icon *data* from lucide, rendered through AppIcon/morphicons — see AGENT.md.
 const ICONS = { home: Home, resume: FileText, projects: LayoutGrid, research: BookOpen, contact: Mail };
@@ -53,6 +53,7 @@ const Navigation = ({ data }) => {
   const isActive = (path) => (path === '/' ? pathname === '/' : pathname.startsWith(path));
   const brand = data.navigation.brand ?? data.personalInfo?.name ?? '';
   const photo = data.personalInfo?.photo ? resolveAsset(data.personalInfo.photo) : null;
+  const photoSet = data.personalInfo?.photo ? resolveSrcSet(data.personalInfo.photo) : undefined;
   const items = data.navigation.menuItems;
   const current = items.find((item) => isActive(item.path))?.path ?? null;
   const tabStop = current ?? items[0]?.path;
@@ -63,9 +64,9 @@ const Navigation = ({ data }) => {
         <GlassButton asChild size="lg" className="pointer-events-auto !pl-1.5 font-semibold tracking-tight">
           <Link to="/">
             {photo ? (
-              <img src={photo} alt="" aria-hidden="true" width={36} height={36} className="size-9 shrink-0 rounded-full object-cover" />
+              <img src={photo} srcSet={photoSet} sizes="36px" alt="" aria-hidden="true" width={36} height={36} className="size-9 shrink-0 rounded-full object-cover" />
             ) : (
-              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,rgb(var(--light-2)),rgb(var(--light-1))_55%,rgb(var(--light-3)))] text-[13px] font-bold text-white">
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,rgb(var(--light-2)),rgb(var(--light-1))_55%,rgb(var(--light-3)))] text-xs font-bold text-white">
                 {initials(brand)}
               </span>
             )}
@@ -83,12 +84,12 @@ const Navigation = ({ data }) => {
                 <Link key={item.path} to={item.path} role="tab" aria-selected={active} aria-current={active ? 'page' : undefined}
                   aria-label={item.name} tabIndex={item.path === tabStop ? 0 : -1}
                   className={cn(
-                    'relative inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200 select-none max-md:w-11 max-md:px-0 [[data-glass-moving]_&]:transition-none [&_svg]:size-4 [&_svg]:shrink-0',
+                    'relative inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap transition-colors duration-200 select-none max-md:w-11 max-md:px-0 [[data-glass-moving]_&]:transition-none [&_svg]:size-4 [&_svg]:shrink-0 max-md:[&_svg]:size-5',
                     active
                       ? 'text-neutral-900 dark:text-white [[data-glass-traveling]_&]:text-muted'
                       : 'text-muted hover:text-fg',
                   )}>
-                  {active && <span aria-hidden="true" data-glass-highlight="" className="absolute inset-0 rounded-full bg-white shadow-[0_1px_2px_rgb(12_12_16/0.08)] dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0" />}
+                  {active && <span aria-hidden="true" data-glass-highlight="" className="absolute inset-0 rounded-full bg-white shadow-xs dark:bg-neutral-700 [[data-glass-moving]_&]:opacity-0" />}
                   <span aria-hidden="true" className="relative z-20 flex"><AppIcon icon={ICONS[item.name.toLowerCase()] ?? Home} /></span>
                   <span aria-hidden="true" className="relative z-20 max-md:hidden">{item.name}</span>
                 </Link>

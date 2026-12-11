@@ -1,4 +1,4 @@
-import { resolveAsset } from './assets';
+import { resolveAsset, resolveSrcSet } from './assets';
 import photo from '../assets/profile_photo.jpg';
 import cv from '../assets/CV.pdf';
 import screenshot from '../assets/projects/connect1.png';
@@ -23,4 +23,12 @@ test('preserves external URLs and empty optional sources', () => {
   expect(resolveAsset('https://cdn.example.org/logo.svg?v=2')).toBe('https://cdn.example.org/logo.svg?v=2');
   expect(resolveAsset('')).toBe('');
   expect(resolveAsset(undefined)).toBeUndefined();
+});
+
+test('offers bundled photos and screenshots in several widths', () => {
+  expect(resolveSrcSet('/projects/connect1.png')).toMatch(/ 480w, .+ 800w/);
+  expect(resolveSrcSet('projects/connect1.png')).toBe(resolveSrcSet('/projects/connect1.png'));
+  expect(resolveSrcSet('/CV.pdf')).toBeUndefined();
+  expect(resolveSrcSet('/companies/acme.svg')).toBeUndefined();
+  expect(resolveSrcSet('https://cdn.example.org/shot.png')).toBeUndefined();
 });

@@ -23,17 +23,17 @@
   --surface: rgb(255 255 255 / 0.66);
   --surface-strong: rgb(255 255 255 / 0.9);
   --link: #4338ca;
-}
 
-.dark {
-  color-scheme: dark;
-  --bg: #06070b;
-  --fg: #f3f3f6;
-  --muted: #a3a6b4;
-  --line: rgb(255 255 255 / 0.09);
-  --surface: rgb(20 21 29 / 0.6);
-  --surface-strong: rgb(20 21 29 / 0.9);
-  --link: #a5b4fc;
+  @variant dark {
+    color-scheme: dark;
+    --bg: #06070b;
+    --fg: #f3f3f6;
+    --muted: #a3a6b4;
+    --line: rgb(255 255 255 / 0.09);
+    --surface: rgb(20 21 29 / 0.6);
+    --surface-strong: rgb(20 21 29 / 0.9);
+    --link: #a5b4fc;
+  }
 }
 
 @theme inline {
@@ -55,7 +55,14 @@
   /* The page's one tinted main action. White text on it is above 6:1. */
   --color-accent: #4f46e5;
 
-  --animate-enter: enter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* The shadow scale: shadow-xs for flat surfaces (panels, pills), and the
+     glass card's two soft layers (Liquid Glass's own) for anything that floats:
+     glass cards, screenshots, the portrait. A dark page gets a deeper pair, as
+     a faint shadow cannot show on near-black. */
+  --shadow-glass: 0 16.5px 36px rgb(0 0 0 / 0.08), 0 26.4px 55.9px rgb(0 0 0 / 0.08);
+  --shadow-glass-dark: 0 16.5px 36px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.35);
+
+  --animate-enter: enter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-marquee: marquee 48s linear infinite;
 }
 
@@ -109,6 +116,18 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+
+  /* Preflight makes media display:block and also sets vertical-align: middle,
+     which does nothing on a block box. Reset it; media shown inline set their
+     own alignment (the footer heart uses align-[-2px]). */
+  img, svg, video, canvas, audio, iframe, embed, object {
+    vertical-align: baseline;
+  }
+
+  /* Icons draw a constant stroke width in screen pixels at any size. */
+  .app-icon :is(path, circle, rect, line, polyline, polygon, ellipse) {
+    vector-effect: non-scaling-stroke;
   }
 
   /* Headings never end on a lone word; paragraphs avoid a one-word last line. */
@@ -186,16 +205,16 @@
     radial-gradient(46rem 44rem at 88% 94%, rgb(var(--light-3) / 0.32), transparent 70%),
     radial-gradient(42rem 34rem at 8% 98%, rgb(var(--light-4) / 0.26), transparent 70%),
     var(--bg);
-}
 
-.dark .wallpaper {
-  background:
-    radial-gradient(circle at center, rgb(255 255 255 / 0.065) 1px, transparent 1.6px) 0 0 / 22px 22px,
-    radial-gradient(48rem 38rem at 2% 4%, rgb(var(--light-2) / 0.28), transparent 70%),
-    radial-gradient(54rem 40rem at 98% 0%, rgb(var(--light-1) / 0.36), transparent 70%),
-    radial-gradient(46rem 44rem at 88% 94%, rgb(var(--light-3) / 0.28), transparent 70%),
-    radial-gradient(42rem 34rem at 8% 98%, rgb(var(--light-4) / 0.16), transparent 70%),
-    var(--bg);
+  @variant dark {
+    background:
+      radial-gradient(circle at center, rgb(255 255 255 / 0.065) 1px, transparent 1.6px) 0 0 / 22px 22px,
+      radial-gradient(48rem 38rem at 2% 4%, rgb(var(--light-2) / 0.28), transparent 70%),
+      radial-gradient(54rem 40rem at 98% 0%, rgb(var(--light-1) / 0.36), transparent 70%),
+      radial-gradient(46rem 44rem at 88% 94%, rgb(var(--light-3) / 0.28), transparent 70%),
+      radial-gradient(42rem 34rem at 8% 98%, rgb(var(--light-4) / 0.16), transparent 70%),
+      var(--bg);
+  }
 }
 
 /* A band of the page's light behind a row of glass widgets (stats, status), so
@@ -207,13 +226,13 @@
     radial-gradient(60% 140% at 0% 50%, rgb(var(--light-2) / 0.75), transparent 70%),
     radial-gradient(50% 140% at 50% 50%, rgb(var(--light-1) / 0.7), transparent 72%),
     radial-gradient(60% 140% at 100% 50%, rgb(var(--light-3) / 0.7), transparent 70%);
-}
 
-.dark .ribbon {
-  background:
-    radial-gradient(60% 140% at 0% 50%, rgb(var(--light-2) / 0.5), transparent 70%),
-    radial-gradient(50% 140% at 50% 50%, rgb(var(--light-1) / 0.6), transparent 72%),
-    radial-gradient(60% 140% at 100% 50%, rgb(var(--light-3) / 0.45), transparent 70%);
+  @variant dark {
+    background:
+      radial-gradient(60% 140% at 0% 50%, rgb(var(--light-2) / 0.5), transparent 70%),
+      radial-gradient(50% 140% at 50% 50%, rgb(var(--light-1) / 0.6), transparent 72%),
+      radial-gradient(60% 140% at 100% 50%, rgb(var(--light-3) / 0.45), transparent 70%);
+  }
 }
 
 /* A whole tile of the page's light: behind a featured image, a call to action
@@ -224,14 +243,14 @@
     radial-gradient(80% 90% at 100% 15%, rgb(var(--light-1) / 0.85), transparent 70%),
     radial-gradient(90% 80% at 60% 100%, rgb(var(--light-3) / 0.8), transparent 70%),
     rgb(var(--light-1) / 0.3);
-}
 
-.dark .glow {
-  background:
-    radial-gradient(80% 90% at 0% 0%, rgb(var(--light-2) / 0.5), transparent 70%),
-    radial-gradient(80% 90% at 100% 15%, rgb(var(--light-1) / 0.6), transparent 70%),
-    radial-gradient(90% 80% at 60% 100%, rgb(var(--light-3) / 0.45), transparent 70%),
-    rgb(var(--light-1) / 0.16);
+  @variant dark {
+    background:
+      radial-gradient(80% 90% at 0% 0%, rgb(var(--light-2) / 0.5), transparent 70%),
+      radial-gradient(80% 90% at 100% 15%, rgb(var(--light-1) / 0.6), transparent 70%),
+      radial-gradient(90% 80% at 60% 100%, rgb(var(--light-3) / 0.45), transparent 70%),
+      rgb(var(--light-1) / 0.16);
+  }
 }
 
 /* The page title scale, shared by the Home hero and every interior h1. */
@@ -242,6 +261,12 @@
   font-weight: 600;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+
+/* A large heading that opens with a stem letter, pulled back onto the body
+   text's ink edge (see src/utils/opticalEdge.js). */
+@utility optical-edge {
+  margin-inline-start: -0.07em;
 }
 
 /* The serif italic accent word inside a title, in the link colour (contrast

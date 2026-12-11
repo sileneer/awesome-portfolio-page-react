@@ -22,8 +22,8 @@ const scrollToSection = (e, id) => {
 const InPageNav = ({ items, ariaLabel, className }) => {
   const activeId = useActiveSection(items.map((item) => item.id));
   return (
-    <nav aria-label={ariaLabel} className={className}>
-      <GlassButtonGroup aria-label={ariaLabel} orientation="vertical" material="clear" size="lg" className="w-full">
+    <nav aria-label={ariaLabel} className={cn('flex', className)}>
+      <GlassButtonGroup aria-label={ariaLabel} orientation="vertical" material="clear" size="lg" className="w-full !rounded-3xl [&>canvas]:rounded-[20px]">
         {items.map(({ id, label, icon }) => {
           const active = id === activeId;
           return (

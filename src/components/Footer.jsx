@@ -2,6 +2,7 @@ import { Heart } from 'lucide';
 import AppIcon from './AppIcon';
 import Container from './ui/Container';
 import FrameRule from './ui/FrameRule';
+import { useCurrentYear } from '../utils/useHydrated';
 
 // The links are inline in a sentence, so WCAG's target-size rule does not apply
 // (2.5.8 exempts targets in a sentence); they get vertical padding instead.
@@ -14,11 +15,12 @@ const link = 'inline-block py-2 font-medium text-fg underline decoration-line un
  */
 const Footer = ({ data }) => {
   const name = data?.personalInfo?.name ?? data?.navigation?.brand;
+  const year = useCurrentYear();
   return (
     <footer className="mt-32 mb-24 md:mb-0">
       <FrameRule />
       <Container className="flex flex-col gap-2 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-        <p>© {new Date().getFullYear()} {name}</p>
+        <p>© {year} {name}</p>
         <p>
           Crafted with <AppIcon icon={Heart} size={14} label="love" className="inline align-[-2px] text-rose-500" /> using{' '}
           <a className={link} href="https://react.dev" target="_blank" rel="noopener noreferrer">React</a>,{' '}

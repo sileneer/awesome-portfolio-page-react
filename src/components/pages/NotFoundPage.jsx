@@ -5,6 +5,8 @@ import AppIcon from '../AppIcon';
 import PageIntro from '../PageIntro';
 import Container from '../ui/Container';
 import Label from '../ui/Label';
+import { PRIMARY } from '../../utils/glass';
+import { useHydrated } from '../../utils/useHydrated';
 
 /**
  * Shown for any URL that does not match a page in navigation.json.
@@ -16,6 +18,10 @@ import Label from '../ui/Label';
  */
 const NotFoundPage = ({ data }) => {
   const { pathname } = useLocation();
+  // The prerendered 404.html answers every unknown URL, so it cannot name one:
+  // the address appears once the page runs.
+  const hydrated = useHydrated();
+  const where = hydrated ? pathname : 'this address';
   const otherPages = data.navigation.menuItems.filter((item) => item.path !== '/');
 
   return (
@@ -31,7 +37,7 @@ const NotFoundPage = ({ data }) => {
         eyebrow="Error 404"
         title="Page"
         accent="not found"
-        description={`There is no page at ${pathname}. The link may be mistyped, or the page may have moved.`}
+        description={`There is no page at ${where}. The link may be mistyped, or the page may have moved.`}
       />
 
       <div className="glow flex flex-col gap-10 rounded-[40px] p-7 sm:p-12 md:flex-row md:items-end md:justify-between">
@@ -39,7 +45,7 @@ const NotFoundPage = ({ data }) => {
           <p className="max-w-[22ch] text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] sm:text-[2.25rem]">
             Let’s get you <span className="serif-accent">somewhere real.</span>
           </p>
-          <GlassButton asChild size="lg" material="tinted" icon={<AppIcon icon={House} />} className="bg-accent text-white">
+          <GlassButton asChild size="lg" material="tinted" icon={<AppIcon icon={House} />} className={PRIMARY}>
             <RouterLink to="/">Back to home</RouterLink>
           </GlassButton>
         </div>

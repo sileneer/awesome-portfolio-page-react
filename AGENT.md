@@ -152,7 +152,8 @@ step — edit here and every agent picks it up.
   engine falls back to plain CSS without WebGL). Don't remove them.
 - **ESM package**: `package.json` has `"type": "module"`, so every root `.js`
   file is ESM. Relative imports in Node-loaded files (`vite.config.js`,
-  `vite-plugin-portfolio-meta*.js`) need explicit `.js` extensions, or Vite
+  `vite-plugin-portfolio-meta*.js`, `vite-plugin-spa-404.js`,
+  `scripts/prerender.mjs`) need explicit `.js` extensions, or Vite
   warns that the config is incompatible with its native config loader.
 - **ESLint flat config** (`eslint.config.mjs`). `npm run lint` must exit 0; one known warning
   (react-refresh on ThemeContext) is accepted. The React Compiler rule
@@ -171,6 +172,29 @@ step — edit here and every agent picks it up.
   `vite-plugin-portfolio-meta.js` (repo root) from `personalInfo.json` /
   `resume.json` via `%PORTFOLIO_*%` tokens in `index.html` — don't hardcode
   identity strings back into the head.
+- **Prerendering**: `npm run build` is `vite build && node
+  scripts/prerender.mjs`. The script builds `src/entry-server.jsx` for Node,
+  renders every navigation page plus the 404 page (`react-dom/static`, which
+  waits for lazy routes) and writes `index.html`, `<page>.html` and
+  `404.html` with the page's title, canonical URL and content filled in.
+  `<div id="root" data-route="…">` names the page the HTML holds;
+  `src/index.jsx` hydrates only when it matches the current route, else
+  renders fresh. `App` takes a `location` prop (then uses `StaticRouter`).
+  The preview artifact build does not prerender. GitHub Pages serves
+  `404.html` itself, so there is no SPA redirect page.
+- **Hydration rules**: the first client render must equal the server's. Never
+  read `window`, `localStorage`, `matchMedia` or the date during render: use
+  `useSyncExternalStore` with a server snapshot (as `ThemeContext` does),
+  `useHydrated()` for things that may only change after hydration, and
+  `useCurrentYear()` (the build year, `__BUILD_YEAR__`, until hydrated) for
+  any year on the page (`src/utils/useHydrated.js`).
+- **`vite-plugin-spa-404.js`** makes `vite` and `vite preview` answer 404 for
+  paths that are not pages (from `navigation.json`); preview serves the
+  build's `404.html`, as GitHub Pages does.
+- **Responsive images**: `vite-imagetools` handles only imports ending in
+  `?responsive` (`assets.js` globs `src/assets/` with it, widths
+  480/800/1200/1600). Do not widen its `include`: it would rewrite the
+  `?url` imports the asset tests check.
 - **Visual checks**: headless Chromium renders the glass with SwiftShader
   (`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`);
   `[data-glass-ready]` counts the glass elements that drew. "GPU stall due to
@@ -181,15 +205,13 @@ step — edit here and every agent picks it up.
   reads it compactly) against `vite preview` of a build with the research
   fixture loaded, every route, `--color-scheme light|dark`, `--viewport
   1280x800` and `390x844`, and `--pixel ablation` to settle contrast the DOM
-  cannot. Known findings that are deliberate or false positives: text under
-  glass ("painted elements overlap", the engine redraws it), a skills-belt
-  pill under the belt's edge fade (pausing shows the full list),
-  `scheme-flip-regression` (it reads before React re-renders; the site
-  follows the OS live), the soft-404 note (GitHub Pages answers 404 through
-  `404.html`; only the local preview answers 200), the alternating project
-  cards' tab order, the Research aside moving last on phones, the
-  undersized-image note for user screenshots, icons at 14–20 px, and CSS hints
-  inside the vendored glass.
+  cannot. Audit with a prerendered build (`node scripts/prerender.mjs
+  <outDir>` after `vite build --outDir <outDir>`), or the SEO and LCP rules
+  see an empty shell. Findings that cannot be fixed outside the vendored
+  glass: text under glass ("painted elements overlap", the engine redraws
+  it), the `GlassSelect` trigger icon's size, and CSS hints inside
+  `src/components/liquid-glass/`. `scheme-flip-regression` reads the page
+  before React re-renders after an OS scheme flip.
 
 ## 4. Reuse before writing
 
@@ -282,8 +304,21 @@ per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
   content is never a scroll box; `GlassDialogClose` has no `asChild`), and
   `toast()` with the single `GlassToaster` mounted in `App.jsx`.
 - **One primary action per page**: a `size="lg"` `material="tinted"`
-  `GlassButton` with `bg-accent text-white`. Everything else is clear glass at
+  `GlassButton` with `className={PRIMARY}` (`src/utils/glass.js`:
+  `!bg-accent text-white`; the `!` is needed because the glass engine's
+  unlayered rule clears host backgrounds). Everything else is clear glass at
   the default size.
+- **Shadows**: one scale. Surfaces (`Panel`, pills on a panel) use
+  `shadow-xs`; floating items (screenshots, the portrait, glass cards) use
+  the library's `shadow-glass dark:shadow-glass-dark` (theme tokens in
+  `index.css`). A `GlassCard` takes `CARD_SHADOW` from `src/utils/glass.js`,
+  which hides its own pale inline shadow and puts the scale's on the host.
+- **Icons** are drawn with a 1.5 px stroke at every size (`AppIcon` default
+  plus `vector-effect: non-scaling-stroke` on `.app-icon` in `index.css`).
+- **Optical edge**: display titles that start with a straight stem (B, D,
+  E, H …) take `opticalEdge(text)` (`src/utils/opticalEdge.js`) so their ink
+  lines up with the text column; `PageIntro`, `SectionHeading` and the card
+  titles already do.
 - **Theme**: `ThemeContext` toggles `.dark` on `<html>` (Tailwind's `dark:`
   variant is `&:where(.dark, .dark *)`, and the glass reads the same class);
   `index.html` sets it before first paint from `localStorage.themeMode`. The
@@ -328,7 +363,8 @@ per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
   their own bottom padding.
 - **Portfolio media**: resolve all page images/documents via `src/utils/assets.js`.
   It discovers bundled `src/assets/` media centrally and resolves custom `public/`
-  paths against the deployment base. Do not create per-page import maps.
+  paths against the deployment base; `resolveSrcSet` gives a bundled raster
+  image's `srcset` (pass `sizes` with it). Do not create per-page import maps.
   Experience `logo` is optional; do not invent company branding for template data.
 - **Page introductions**: use `PageIntro` for interior page headers and
   `PageEyebrow` for the Home hero. Do not add a bespoke page-header style.
@@ -372,8 +408,11 @@ per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
     contact detail to appear exactly once).
   - Résumé and Research share one page shape: intro and stats, then a
     `14rem` sticky aside (nav first, then short facts as mono-label `h2`s)
-    beside a main column of ledgers. On phones the nav is hidden and the
-    aside moves after the main column. The asides differ in their facts:
+    beside a main column of ledgers. The aside is rendered twice: the
+    sticky one before the main column from `md` up, and a copy without the
+    nav after it below `md`, so the reading order matches the screen on
+    both (only the wide copy carries the section ids; tests use
+    `getAllByRole('complementary')`). The asides differ in their facts:
     the Research one carries research areas and profile links, the Résumé
     one languages and interests (so its nav lists only the main column).
   - Résumé Certifications and Awards sit in one "Recognition" panel, each

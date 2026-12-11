@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Glass throughout: a header with page links (a bottom dock on phones) and
   in-page navigators (`GlassButtonGroup`), `GlassCard` stat cards, `GlassTabs`
   skill categories, a `GlassSelect` project filter, a `GlassDialog` project
-  gallery, a `GlassActionButton`, and toast confirmations for copied details.
+  gallery, and toast confirmations for copied details.
 - Switching between light and dark mode now turns the page behind a wave of
   colour (`sweepPage`); the theme is applied as a `.dark` class before first paint.
 - Page titles pair Geist with an Instrument Serif italic accent word; body text
@@ -80,6 +80,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     no longer sit behind the title on phones.
   - `Label` takes `onGlow` and `Pill` takes `size`: `cn` only joins class
     names, so a colour or size passed in `className` did not reliably win.
+- A second design audit pass ([Pixelwise](https://pixelwise.z.tools/)):
+  - **Pages are prerendered at build time.** `npm run build` now writes
+    `index.html`, `resume.html`, `projects.html`, `research.html`,
+    `contact.html` and `404.html` with the page's content, title and
+    canonical URL already in the HTML (`scripts/prerender.mjs`,
+    `src/entry-server.jsx`), and the browser hydrates them. Crawlers and
+    link previews see each page, and the largest image starts loading
+    before any script runs. GitHub Pages serves `404.html` for unknown
+    addresses with a real 404 status; the old redirect page and its
+    decoding script in `index.html` are gone.
+  - `vite` and `vite preview` answer 404 for addresses that are not pages,
+    as GitHub Pages does, instead of a soft 404.
+  - Photos and screenshots under `src/assets/` are served in several widths
+    (`srcset`, through `vite-imagetools`), so phones download smaller files.
+  - Fewer type sizes and one shadow scale: overlines and tag pills are 12 px,
+    the header links 15 px; surfaces take a hairline shadow and floating
+    glass the library's own `shadow-glass` (stronger in dark mode, where a
+    pale shadow vanished).
+  - Icons keep a 1.5 px stroke at every size; titles that start with a
+    straight stem sit on the text edge optically.
+  - On phones the Résumé and Research facts (languages, interests, research
+    areas, profile links) follow the main column in reading order as well as
+    on screen; stat cards lead with their label.
+  - The Contact page's copy button is a plain tinted glass button that
+    confirms with a toast; both form fields have edges of at least 3:1.
+  - The current year (footer, years of experience) is the build year while
+    the page hydrates, then the real year.
 
 ## [2.4.0] - 2026-12-10
 

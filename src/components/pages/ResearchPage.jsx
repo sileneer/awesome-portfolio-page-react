@@ -15,6 +15,9 @@ import GlassStats from '../ui/GlassStats';
 import { Ledger, LedgerRow, LedgerDates, LedgerTitle } from '../ui/Ledger';
 import { resolveAsset } from '../../utils/assets';
 import { featuredResearch, sortedPublications, PUBLICATION_STATUSES, PROJECT_STATUSES, PUBLICATION_TYPES } from '../../utils/research';
+import { cn } from '../../utils/cn';
+import { opticalEdge } from '../../utils/opticalEdge';
+import { PRIMARY } from '../../utils/glass';
 
 const RESOURCE_LABELS = { paper: 'Paper', doi: 'DOI', pdf: 'PDF', code: 'Code', dataset: 'Dataset', slides: 'Slides', project: 'Project page' };
 const EMPTY_FILTERS = { year: 'all', type: 'all', topic: 'all' };
@@ -92,7 +95,7 @@ const PublicationEntry = ({ item }) => {
           <p className="mt-2 max-w-[70ch] border-l-2 border-[rgb(var(--light-1)/0.5)] pl-4 leading-relaxed whitespace-pre-line text-muted">{item.abstract}</p>
         </details>
       )}
-      <div className="mt-5 empty:hidden"><Resources links={item.links} title={item.title} onCopy={item.bibtex ? copyCitation : undefined} /></div>
+      <div className="mt-5 flex empty:hidden"><Resources links={item.links} title={item.title} onCopy={item.bibtex ? copyCitation : undefined} /></div>
       {item.bibtex && <p role="status" className="mt-2 text-sm text-muted empty:mt-0">{copyMessage}</p>}
       {copyMessage.startsWith('Could not') && (
         <pre className="mt-3 overflow-x-auto rounded-2xl bg-fg/5 p-4 font-mono text-xs whitespace-pre-wrap [overflow-wrap:anywhere]">{item.bibtex}</pre>
@@ -130,7 +133,7 @@ const ResearchProject = ({ item }) => {
       )}
       {item.collaborators?.length > 0 && <p className="mt-6 text-sm text-muted">With {item.collaborators.join(', ')}</p>}
       <PillList items={item.topics} className="mt-5" label="Topics" />
-      <div className="mt-6 empty:hidden"><Resources links={item.links} title={item.title} /></div>
+      <div className="mt-6 flex empty:hidden"><Resources links={item.links} title={item.title} /></div>
     </LedgerRow>
   );
 };
@@ -144,14 +147,15 @@ const FeaturedWork = ({ featured, onReveal }) => {
   return (
     <section id="featured-work" aria-label="Featured work" className="glow scroll-mt-8 rounded-[32px] p-7 sm:p-12">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.16em] text-fg uppercase">
+        <Label onGlow className="flex items-center gap-2">
           <AppIcon icon={Sparkles} size={14} /> Featured work
-        </h2>
+        </Label>
         <Pill className="border-transparent bg-white/80 dark:bg-neutral-900/70">{statuses[item.status]}</Pill>
       </div>
-      <p className="mt-6 max-w-[24ch] text-[1.875rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-[2.75rem]">{item.title}</p>
-      {place && <p className="mt-2 font-serif text-xl text-fg italic sm:text-2xl">{place}</p>}
-      <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-fg/80">{item.contribution ?? item.summary}</p>
+      {/* The featured title heads the section (its full entry below has its own h4). */}
+      <h2 className={cn('mt-6 max-w-[24ch] text-[1.875rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-[2.75rem]', opticalEdge(item.title))}>{item.title}</h2>
+      {place && <p className="mt-2 font-serif text-xl text-fg italic">{place}</p>}
+      <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-fg/80 sm:text-xl sm:leading-relaxed">{item.contribution ?? item.summary}</p>
       <div className="mt-8 flex flex-wrap items-center gap-3">
         <Resources links={item.links} title={item.title} onGlow />
         <GlassButton onClick={onReveal} material="tinted" icon={<AppIcon icon={ArrowDown} />}
@@ -213,6 +217,43 @@ const ResearchPage = ({ data }) => {
     allTopics.size && { value: allTopics.size, label: allTopics.size === 1 ? 'Topic' : 'Topics', icon: Hash },
   ].filter(Boolean);
 
+  // The aside sits beside the main column from md and follows it on phones
+  // (without its nav). It is written in both places and CSS shows one, so the
+  // DOM order — and with it the Tab order — always matches what is on screen,
+  // with no script deciding the layout (the prerendered HTML is final).
+  const profile = (wide) => (
+    <aside aria-label="Research profile"
+      className={cn('flex-col gap-10 self-start', wide ? 'hidden md:sticky md:top-28 md:flex' : 'flex border-t border-line pt-6 md:hidden')}>
+      {wide && (
+        <div>
+          <Label className="mb-3 pl-1">On this page</Label>
+          <InPageNav items={navItems} ariaLabel="Research sections" />
+        </div>
+      )}
+      {intro.areas?.length > 0 && (
+        <div>
+          <Label as="h2" className="mb-3">Research areas</Label>
+          <PillList items={intro.areas} label="Research areas" />
+        </div>
+      )}
+      {intro.profiles?.length > 0 && (
+        <div>
+          <Label as="h2" className="mb-1">Profiles</Label>
+          <ul className="flex flex-col">
+            {intro.profiles.map((profile) => (
+              <li key={profile.url}>
+                <a href={profile.url} target="_blank" rel="noopener noreferrer" aria-label={`${profile.label} (opens in a new tab)`}
+                  className="inline-flex min-h-10 items-center gap-1.5 font-medium text-link underline-offset-4 hover:underline">
+                  {profile.label}<AppIcon icon={ArrowUpRight} size={15} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </aside>
+  );
+
   return (
     <Container className="[overflow-wrap:anywhere]">
       <PageIntro icon={BookOpen} eyebrow="Ideas & inquiry" title="Research &" accent="Publications"
@@ -221,34 +262,7 @@ const ResearchPage = ({ data }) => {
       </PageIntro>
 
       <div className="grid gap-16 md:grid-cols-[14rem_minmax(0,1fr)]">
-        {/* After the main column on phones (the nav is hidden there), beside it from md — as on the Résumé. */}
-        <aside aria-label="Research profile" className="order-last flex flex-col gap-10 self-start max-md:border-t max-md:border-line max-md:pt-6 md:sticky md:top-28 md:order-none">
-          <div className="hidden md:block">
-            <Label className="mb-3 pl-1">On this page</Label>
-            <InPageNav items={navItems} ariaLabel="Research sections" />
-          </div>
-          {intro.areas?.length > 0 && (
-            <div>
-              <Label as="h2" className="mb-3">Research areas</Label>
-              <PillList items={intro.areas} label="Research areas" />
-            </div>
-          )}
-          {intro.profiles?.length > 0 && (
-            <div>
-              <Label as="h2" className="mb-1">Profiles</Label>
-              <ul className="flex flex-col">
-                {intro.profiles.map((profile) => (
-                  <li key={profile.url}>
-                    <a href={profile.url} target="_blank" rel="noopener noreferrer" aria-label={`${profile.label} (opens in a new tab)`}
-                      className="inline-flex min-h-10 items-center gap-1.5 font-medium text-link underline-offset-4 hover:underline">
-                      {profile.label}<AppIcon icon={ArrowUpRight} size={15} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </aside>
+        {profile(true)}
 
         <div className="flex min-w-0 flex-col gap-24">
           {featured && <FeaturedWork featured={featured} onReveal={revealFeatured} />}
@@ -304,15 +318,17 @@ const ResearchPage = ({ data }) => {
           {intro.collaboration && (
             <div className="glow flex flex-col gap-6 rounded-[32px] p-7 sm:flex-row sm:items-center sm:justify-between sm:p-12">
               <div>
-                <h2 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] sm:text-[2.25rem]">Have a research question <span className="serif-accent">in common?</span></h2>
+                <h2 className="optical-edge text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] sm:text-[2.25rem]">Have a research question <span className="serif-accent">in common?</span></h2>
                 <p className="mt-2 text-fg">Get in touch to discuss ideas and collaboration.</p>
               </div>
-              <GlassButton asChild size="lg" material="tinted" icon={<AppIcon icon={ArrowRight} />} className="shrink-0 bg-accent text-white">
+              <GlassButton asChild size="lg" material="tinted" icon={<AppIcon icon={ArrowRight} />} className={cn('shrink-0', PRIMARY)}>
                 <RouterLink to="/contact">Let’s talk</RouterLink>
               </GlassButton>
             </div>
           )}
         </div>
+
+        {profile(false)}
       </div>
     </Container>
   );

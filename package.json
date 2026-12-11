@@ -19,7 +19,7 @@
   },
   "scripts": {
     "start": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "lint": "eslint .",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",
@@ -41,6 +41,7 @@
     "jsdom": "^31.0.1",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.2",
+    "vite-imagetools": "^12.0.2",
     "vitest": "^5.1.2"
   }
 }

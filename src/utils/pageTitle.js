@@ -3,7 +3,7 @@
 // with the page name and, for the built-in pages, a few words on what the page
 // holds, so a results page or a tab says more than one word.
 const SUBTITLES = {
-  ResumePage: 'experience, education and skills',
+  ResumePage: 'career at a glance',
   ProjectsPage: 'selected work and case studies',
   ResearchPage: 'publications and projects',
   ContactPage: 'let’s connect',

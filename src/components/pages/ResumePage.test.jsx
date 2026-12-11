@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import ResumePage from './ResumePage';
 
 const fullResume = {
@@ -73,9 +73,14 @@ describe('ResumePage restored sections', () => {
     expect(screen.getByRole('heading', { name: 'Awards' })).toBeInTheDocument();
     expect(screen.getByText('Best Developer 2022')).toBeInTheDocument();
 
-    // Interests
-    expect(screen.getByRole('heading', { name: 'Interests' })).toBeInTheDocument();
-    expect(screen.getByText('Open Source')).toBeInTheDocument();
+    // Interests: in the aside, which is written twice (beside the main column
+    // from md, after it on phones; CSS shows one of the two).
+    const asides = screen.getAllByRole('complementary', { name: 'Résumé profile' });
+    expect(asides).toHaveLength(2);
+    asides.forEach((aside) => {
+      expect(within(aside).getByRole('heading', { name: 'Interests' })).toBeInTheDocument();
+      expect(within(aside).getByText('Open Source')).toBeInTheDocument();
+    });
   });
 
   it('omits optional sections when their data is absent', () => {
@@ -90,9 +95,11 @@ describe('ResumePage restored sections', () => {
 
   it('renders spoken languages from personalInfo', () => {
     render(<ResumePage data={{ resume: fullResume, personalInfo: { languages: ['English', 'Spanish'] } }} />);
-    expect(screen.getByRole('heading', { name: 'Languages' })).toBeInTheDocument();
-    expect(screen.getByText('English')).toBeInTheDocument();
-    expect(screen.getByText('Spanish')).toBeInTheDocument();
+    screen.getAllByRole('complementary', { name: 'Résumé profile' }).forEach((aside) => {
+      expect(within(aside).getByRole('heading', { name: 'Languages' })).toBeInTheDocument();
+      expect(within(aside).getByText('English')).toBeInTheDocument();
+      expect(within(aside).getByText('Spanish')).toBeInTheDocument();
+    });
   });
 
   it('uses a single h1 for the page title (heading hierarchy)', () => {

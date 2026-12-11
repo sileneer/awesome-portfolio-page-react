@@ -5,7 +5,7 @@ import { cn } from '../../utils/cn';
 // to keep it above 4.5:1. (A text colour in `className` would lose to the
 // muted one: `cn` only joins class names, it does not resolve conflicts.)
 const Label = ({ as: Tag = 'p', onGlow = false, className, children, ...rest }) => (
-  <Tag className={cn('font-mono text-[11px] font-medium tracking-[0.16em] uppercase', onGlow ? 'text-fg' : 'text-muted', className)} {...rest}>
+  <Tag className={cn('font-mono text-xs font-medium tracking-[0.14em] uppercase', onGlow ? 'text-fg' : 'text-muted', className)} {...rest}>
     {children}
   </Tag>
 );

@@ -17,6 +17,8 @@ import { Ledger, LedgerRow, LedgerDates, LedgerTitle } from '../ui/Ledger';
 import { yearsOfExperience, isCurrent } from '../../utils/experience';
 import { resolveAsset } from '../../utils/assets';
 import { cn } from '../../utils/cn';
+import { PRIMARY } from '../../utils/glass';
+import { useCurrentYear } from '../../utils/useHydrated';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 
@@ -130,10 +132,10 @@ const SkillCloud = ({ skills, categories }) => {
   return (
     <div className="glow rounded-[32px] p-6 sm:p-10">
       <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <p className="max-w-[24ch] text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-[2rem]">
+        <h3 className="max-w-[24ch] text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-[2rem]">
           {shown.length} {shown.length === 1 ? 'tool' : 'tools'}{' '}
           <span className="serif-accent">in daily use</span>
-        </p>
+        </h3>
         {tabs && (
           <div className="max-w-full overflow-x-auto py-1">
             <GlassTabs
@@ -153,7 +155,7 @@ const SkillCloud = ({ skills, categories }) => {
       <ul key={view} aria-label="Skills" className="flex flex-wrap gap-2.5 motion-safe:animate-enter">
         {shown.map((skill) => (
           <li key={skill}>
-            <span className="inline-flex items-center rounded-full bg-surface-strong px-4 py-2 text-[15px] font-medium shadow-[0_1px_2px_rgb(12_12_16/0.08)]">{skill}</span>
+            <span className="inline-flex items-center rounded-full border border-black/5 bg-surface-strong px-4 py-2 text-[15px] font-medium shadow-xs dark:border-white/12 dark:shadow-none">{skill}</span>
           </li>
         ))}
       </ul>
@@ -164,7 +166,7 @@ const SkillCloud = ({ skills, categories }) => {
 // Certifications and Awards share the `{ title, certificateLink }` shape, so
 // they render through one list, side by side in one panel.
 const CredentialList = ({ id, title, items, icon }) => (
-  <div id={id} className="min-w-0 scroll-mt-8 px-6 py-7 sm:px-9 sm:py-9">
+  <div id={id} className="min-w-0 scroll-mt-8 rounded-[inherit] px-6 py-7 sm:px-9 sm:py-9">
     <SectionHeading variant="panel" as="h3" icon={icon}>{title}</SectionHeading>
     <ul className="divide-y divide-line">
       {items.map((item, index) => {
@@ -216,7 +218,8 @@ const ResumePage = ({ data }) => {
     credentials && { id: 'recognition', label: 'Recognition', icon: Medal },
   ].filter(Boolean);
 
-  const years = yearsOfExperience(experience);
+  const year = useCurrentYear();
+  const years = yearsOfExperience(experience, year);
   const stats = [
     years && { value: `${years}+`, label: years === 1 ? 'Year' : 'Years', icon: Clock },
     experience.length && { value: experience.length, label: experience.length === 1 ? 'Role' : 'Roles', icon: Briefcase },
@@ -227,6 +230,24 @@ const ResumePage = ({ data }) => {
   const cv = resume.cvDownload ? resolveAsset(resume.cvDownload) : '';
   const aside = sections.length > 1 || languages.length > 0 || interests.length > 0;
 
+  // The aside sits beside the main column from md and follows it on phones
+  // (without its nav). It is written in both places and CSS shows one, so the
+  // DOM order — and with it the Tab order — always matches what is on screen,
+  // with no script deciding the layout (the prerendered HTML is final).
+  const profile = (wide) => (
+    <aside aria-label="Résumé profile"
+      className={cn('flex-col gap-10 self-start', wide ? 'hidden md:sticky md:top-28 md:flex' : 'flex border-t border-line pt-6 md:hidden')}>
+      {wide && sections.length > 1 && (
+        <div>
+          <Label className="mb-3 pl-1">On this page</Label>
+          <InPageNav items={sections} ariaLabel="Résumé sections" />
+        </div>
+      )}
+      {languages.length > 0 && <AsideFacts id={wide ? 'languages' : undefined} title="Languages" items={languages} />}
+      {interests.length > 0 && <AsideFacts id={wide ? 'interests' : undefined} title="Interests" items={interests} />}
+    </aside>
+  );
+
   return (
     <Container>
       <PageIntro
@@ -236,7 +257,7 @@ const ResumePage = ({ data }) => {
         accent="at a glance"
         description={summary}
         action={cv && (
-          <GlassButton asChild size="lg" material="tinted" iconPosition="start" icon={<AppIcon icon={Download} />} className="bg-accent text-white">
+          <GlassButton asChild size="lg" material="tinted" iconPosition="start" icon={<AppIcon icon={Download} />} className={PRIMARY}>
             <a href={cv} download aria-label="Download CV as PDF">Download CV</a>
           </GlassButton>
         )}
@@ -245,19 +266,7 @@ const ResumePage = ({ data }) => {
       </PageIntro>
 
       <div className={cn('grid gap-16', aside && 'md:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16')}>
-        {aside && (
-          // After the main column on phones (the nav is hidden there), beside it from md.
-          <aside aria-label="Résumé profile" className="order-last flex flex-col gap-10 self-start max-md:border-t max-md:border-line max-md:pt-6 md:sticky md:top-28 md:order-none">
-            {sections.length > 1 && (
-              <div className="hidden md:block">
-                <Label className="mb-3 pl-1">On this page</Label>
-                <InPageNav items={sections} ariaLabel="Résumé sections" />
-              </div>
-            )}
-            {languages.length > 0 && <AsideFacts id="languages" title="Languages" items={languages} />}
-            {interests.length > 0 && <AsideFacts id="interests" title="Interests" items={interests} />}
-          </aside>
-        )}
+        {aside && profile(true)}
 
         <div className="flex min-w-0 flex-col gap-24">
           {experience.length > 0 && (
@@ -284,6 +293,9 @@ const ResumePage = ({ data }) => {
             </Section>
           )}
         </div>
+
+        {/* On phones the nav is hidden, so the aside only comes when it has facts. */}
+        {(languages.length > 0 || interests.length > 0) && profile(false)}
       </div>
     </Container>
   );

@@ -12,7 +12,7 @@ export const Ledger = ({ label, as = 'ol', className, children }) => (
 );
 
 export const LedgerRow = ({ margin, as: Tag = 'li', className, children, ...rest }) => (
-  <Tag {...rest} className={cn('grid gap-x-10 gap-y-4 px-6 py-8 sm:px-9 sm:py-10 md:grid-cols-[9rem_minmax(0,1fr)]', className)}>
+  <Tag {...rest} className={cn('grid gap-x-10 gap-y-4 px-6 py-8 first:rounded-t-[inherit] last:rounded-b-[inherit] sm:px-9 sm:py-10 md:grid-cols-[9rem_minmax(0,1fr)]', className)}>
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 md:flex-col md:items-start">{margin}</div>
     <div className="min-w-0 [overflow-wrap:anywhere]">{children}</div>
   </Tag>

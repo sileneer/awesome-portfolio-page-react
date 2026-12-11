@@ -13,8 +13,10 @@ import Pill, { PillList } from '../ui/Pill';
 import GlassStats from '../ui/GlassStats';
 import AvailabilityDot from '../ui/AvailabilityDot';
 import { yearsOfExperience } from '../../utils/experience';
-import { resolveAsset } from '../../utils/assets';
+import { resolveAsset, resolveSrcSet } from '../../utils/assets';
 import { cn } from '../../utils/cn';
+import { CARD_SHADOW, PRIMARY } from '../../utils/glass';
+import { useCurrentYear } from '../../utils/useHydrated';
 
 const withPlus = (n) => `${n}${n > 0 ? '+' : ''}`;
 const pathOf = (data, component) => data?.navigation?.menuItems?.find((item) => item.component === component)?.path;
@@ -37,18 +39,20 @@ const PageButton = ({ to, children, ...props }) => {
 // The portrait: a tall photo over a blurred glow of the page's light (no hard
 // frame, as the stats band), with a small glass status
 // card over its lower edge — clear glass over imagery, where the bend shows.
-const Portrait = ({ photo, name, location }) => (
+const Portrait = ({ photo, srcSet, name, location }) => (
   <div className="relative mx-auto w-full max-w-[26rem] motion-safe:animate-enter [animation-delay:120ms] lg:mx-0 lg:max-w-none">
     <div aria-hidden="true" className="glow absolute -inset-3 rounded-[48px] opacity-80 blur-[36px]" />
     <img
       src={photo}
+      srcSet={srcSet}
+      sizes="(min-width: 1024px) 34vw, 26rem"
       alt={`Portrait of ${name}`}
       width={480}
       height={600}
       fetchPriority="high"
-      className="relative aspect-[4/5] w-full rounded-[40px] object-cover shadow-[0_40px_90px_-40px_rgb(12_12_16/0.7)] dark:ring-1 dark:ring-white/10"
+      className="relative aspect-[4/5] w-full rounded-[40px] object-cover shadow-glass dark:shadow-glass-dark dark:ring-1 dark:ring-white/10"
     />
-    <GlassCard tint={0.6} className="absolute right-5 bottom-5 left-5 flex items-center gap-3 rounded-[20px] px-5 py-4">
+    <GlassCard tint={0.6} className={cn('absolute right-5 bottom-5 left-5 flex items-center gap-3 rounded-[20px] px-5 py-4', CARD_SHADOW)}>
       <AvailabilityDot />
       <div className="min-w-0">
         <p className="leading-tight font-semibold">Available for work</p>
@@ -71,7 +75,7 @@ const NowTile = ({ role, resumePath }) => (
     </div>
     <div>
       <p className="text-[1.75rem] leading-tight font-semibold tracking-tight">{role.role}</p>
-      {role.company && <p className="mt-1 font-serif text-2xl text-muted italic">at {role.company}</p>}
+      {role.company && <p className="mt-1 font-serif text-[1.75rem] leading-tight text-muted italic">at {role.company}</p>}
     </div>
     {role.description && <p className="line-clamp-5 leading-relaxed text-muted">{role.description}</p>}
     {role.technologies?.length > 0 && <PillList items={role.technologies} label="Technologies" />}
@@ -98,9 +102,11 @@ const ProjectTile = ({ project, projectsPath }) => {
       {shot && (
         <img
           src={resolveAsset(shot)}
+          srcSet={resolveSrcSet(shot)}
+          sizes="(min-width: 1024px) 40vw, 90vw"
           alt=""
           loading="lazy"
-          className="mt-8 -mb-14 aspect-[16/10] w-full rounded-2xl object-cover object-top shadow-[0_30px_60px_-30px_rgb(12_12_16/0.7)] ring-1 ring-black/5 sm:mt-10 sm:-mb-20"
+          className="mt-8 -mb-14 aspect-[16/10] w-full rounded-2xl object-cover object-top shadow-glass dark:shadow-glass-dark ring-1 ring-black/5 sm:mt-10 sm:-mb-20"
         />
       )}
     </div>
@@ -124,8 +130,8 @@ const useOnScreen = (ref) => {
  * The toolkit: every skill as a pill on a slow belt. Two copies of the list
  * make the loop seamless; the second is hidden from assistive tech. The belt
  * moves for longer than five seconds, so it has a pause button (WCAG 2.2.2):
- * paused, it becomes a still, wrapped list with no fading edges, so every
- * skill can be read — the same list reduced motion shows. It also stops on
+ * paused, it becomes a still, wrapped list, so every skill can be read at
+ * once — the same list reduced motion shows. It also stops on
  * hover and whenever it is off screen.
  */
 const SkillsTile = ({ skills }) => {
@@ -144,7 +150,8 @@ const SkillsTile = ({ skills }) => {
             className="w-10 shrink-0 bg-neutral-100 !px-0 motion-reduce:hidden dark:bg-neutral-800 dark:text-white" />
         </div>
       </div>
-      <div ref={belt} className={paused ? 'mt-6' : 'mt-6 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] motion-reduce:[mask-image:none]'}>
+      {/* No fading edges: a pill under a fade drops below 4.5:1. The panel clips the belt. */}
+      <div ref={belt} className="mt-6">
         {/* Off screen, an inline pause: it outranks the animation shorthand. */}
         <div style={onScreen ? undefined : { animationPlayState: 'paused' }}
           className={paused
@@ -187,10 +194,12 @@ const ContactTile = ({ email, contactPath }) => (
 const HomePage = ({ data }) => {
   const personalInfo = data?.personalInfo ?? {};
   const name = personalInfo.name ?? 'Your Name';
-  const photo = resolveAsset(personalInfo.photo || '/profile_photo.jpg');
+  const photoSource = personalInfo.photo || '/profile_photo.jpg';
+  const photo = resolveAsset(photoSource);
   const { linkedin, github } = personalInfo;
 
-  const years = useMemo(() => yearsOfExperience(data?.resume?.experience), [data?.resume?.experience]);
+  const year = useCurrentYear();
+  const years = useMemo(() => yearsOfExperience(data?.resume?.experience, year), [data?.resume?.experience, year]);
   const skills = Array.isArray(data?.resume?.skills) ? data.resume.skills : [];
   const projects = Array.isArray(data?.projects) ? data.projects : [];
   const current = data?.resume?.experience?.find((entry) => entry.role);
@@ -207,15 +216,18 @@ const HomePage = ({ data }) => {
         <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-20">
           <div>
             <PageEyebrow icon={Sparkles}>Hello &amp; welcome</PageEyebrow>
-            <h1 className="mt-7 text-display">
-              I’m <span className="serif-accent">{name}</span>
-            </h1>
-            {personalInfo.title && <p className="mt-7 text-2xl font-medium tracking-tight sm:text-[1.75rem]">{personalInfo.title}</p>}
+            {/* The professional title is the heading's subtitle, not a heading of its own. */}
+            <hgroup>
+              <h1 className="mt-7 text-display">
+                I’m <span className="serif-accent">{name}</span>
+              </h1>
+              {personalInfo.title && <p className="mt-7 text-2xl font-medium tracking-tight sm:text-[1.75rem]">{personalInfo.title}</p>}
+            </hgroup>
             {personalInfo.bio && <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-muted sm:text-xl sm:leading-relaxed">{personalInfo.bio}</p>}
             {(linkedin || github) && (
               <div className="mt-10 flex flex-wrap gap-3">
                 {linkedin && (
-                  <GlassButton asChild size="lg" material="tinted" iconPosition="start" icon={<AppIcon icon={Linkedin} />} className="bg-accent text-white">
+                  <GlassButton asChild size="lg" material="tinted" iconPosition="start" icon={<AppIcon icon={Linkedin} />} className={PRIMARY}>
                     <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile in a new tab">LinkedIn</a>
                   </GlassButton>
                 )}
@@ -227,7 +239,7 @@ const HomePage = ({ data }) => {
               </div>
             )}
           </div>
-          <Portrait photo={photo} name={name} location={personalInfo.location} />
+          <Portrait photo={photo} srcSet={resolveSrcSet(photoSource)} name={name} location={personalInfo.location} />
         </div>
       </Container>
 

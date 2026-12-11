@@ -1,5 +1,6 @@
 import AppIcon from './AppIcon';
 import { cn } from '../utils/cn';
+import { opticalEdge } from '../utils/opticalEdge';
 
 /**
  * The eyebrow above every page title: a small plain pill with the page's icon.
@@ -23,14 +24,14 @@ export const PageEyebrow = ({ icon, children, className }) => (
 const PageIntro = ({ icon, eyebrow, title, accent, description, action, children, className }) => (
   <header className={cn('pb-16 motion-safe:animate-enter sm:pb-24', className)}>
     <PageEyebrow icon={icon}>{eyebrow}</PageEyebrow>
-    <h1 className="mt-7 max-w-[14ch] text-display">
+    <h1 className={cn('mt-7 max-w-[14ch] text-display', opticalEdge(title))}>
       {title}
       {accent && <>{' '}<span className="serif-accent">{accent}</span></>}
     </h1>
     {(description || action) && (
       <div className="mt-8 flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
         {description && <p className="max-w-[58ch] text-lg leading-relaxed text-muted sm:text-xl sm:leading-relaxed">{description}</p>}
-        {action && <div className="shrink-0">{action}</div>}
+        {action && <div className="flex shrink-0">{action}</div>}
       </div>
     )}
     {children}

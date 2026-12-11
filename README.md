@@ -199,10 +199,10 @@ npm run deploy
 This builds the site and publishes `build/` to the `gh-pages` branch using the
 [gh-pages](https://github.com/tschaub/gh-pages) package. If your site is served
 from a sub-path (`https://<user>.github.io/<repo>/` rather than a user page),
-set `base: '/<repo>/'` in `vite.config.js` (or `VITE_BASE='/<repo>/'`)
-and set `pathSegmentsToKeep = 1` in `public/404.html` so direct page links
-return to the correct app path. The included demo workflow configures this
-fallback automatically for its repository sub-path.
+set `base: '/<repo>/'` in `vite.config.js` (or `VITE_BASE='/<repo>/'`).
+Every page is prerendered to its own HTML file (`index.html`, `resume.html`,
+…), so direct links to a page work on any static host, and `404.html` is the
+"Page not found" page GitHub Pages serves for every other URL.
 
 ### Netlify / Vercel
 Simply connect your GitHub repository and these services will automatically build and deploy your portfolio.

@@ -15,7 +15,7 @@ const TONES = {
  * would not reliably win over these.
  */
 const SIZES = {
-  md: 'px-3 py-1 text-[13px]',
+  md: 'px-3 py-1 text-xs',
   lg: 'px-4 py-1.5 text-sm',
 };
 

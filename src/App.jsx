@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, StaticRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { GlassToaster } from '@/components/liquid-glass/glass-toast';
 import Navigation from './components/Navigation';
 import Footer from './components/Footer';
@@ -40,8 +40,10 @@ const resolvePageComponent = (name) => {
 // scope so the object identity is stable across renders.
 const data = { personalInfo, navigation, resume, projects, research, contact };
 
+// A full screen tall, so the footer starts below the fold while a page loads
+// and nothing visible moves when the page arrives (no layout shift).
 const PageLoader = () => (
-  <div className="grid min-h-[60vh] place-items-center">
+  <div className="grid min-h-dvh place-items-center">
     <span role="status" aria-label="Loading page" className="size-8 animate-spin rounded-full border-2 border-line border-t-link" />
   </div>
 );
@@ -113,13 +115,16 @@ const ScrollToTop = () => {
   return null;
 };
 
-function App() {
+// `location` is given only when the build prerenders a page (src/entry-server.jsx):
+// the page is then rendered at that URL instead of the browser's.
+function App({ location }) {
   // Validate portfolio JSON during render so the ErrorBoundary can surface a
   // readable message (instead of a blank screen) if a data file is malformed.
   useMemo(() => validatePortfolioData(), []);
 
+  const Router = location === undefined ? BrowserRouter : StaticRouter;
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <Router basename={import.meta.env.BASE_URL} location={location}>
       <ScrollToTop />
       <PageLight />
       <a
@@ -147,7 +152,7 @@ function App() {
 
       <BackToTop />
       <GlassToaster aria-label="Notifications" />
-    </BrowserRouter>
+    </Router>
   );
 }
 

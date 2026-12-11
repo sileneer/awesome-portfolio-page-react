@@ -12,8 +12,10 @@ import Pill, { PillList } from '../ui/Pill';
 import EmptyState from '../ui/EmptyState';
 import Label from '../ui/Label';
 import GlassStats from '../ui/GlassStats';
-import { resolveAsset } from '../../utils/assets';
+import { resolveAsset, resolveSrcSet } from '../../utils/assets';
 import { cn } from '../../utils/cn';
+import { opticalEdge } from '../../utils/opticalEdge';
+import { PRIMARY } from '../../utils/glass';
 
 const MAX_CARD_TECH = 5;
 const ALL = 'all';
@@ -47,31 +49,35 @@ const Shot = ({ project, onOpen, eager }) => {
     <div className="glow relative isolate h-full overflow-hidden rounded-3xl p-6 pb-0 sm:p-10 sm:pb-0">
       <img
         src={resolveAsset(screenshots[0])}
+        srcSet={resolveSrcSet(screenshots[0])}
+        sizes="(min-width: 1024px) 45vw, 90vw"
         alt=""
         loading={eager ? 'eager' : 'lazy'}
         onClick={() => onOpen(project)}
         className={cn(
-          'w-full cursor-pointer rounded-t-2xl object-cover object-top shadow-[0_24px_60px_-28px_rgb(12_12_16/0.75)] ring-1 ring-black/5 transition-transform duration-500 motion-safe:group-hover:-translate-y-1.5',
+          'w-full cursor-pointer rounded-t-2xl object-cover object-top shadow-glass dark:shadow-glass-dark ring-1 ring-black/5 transition-transform duration-500 motion-safe:group-hover:-translate-y-1.5',
           'aspect-[16/10] lg:h-full lg:min-h-[22rem]',
         )}
       />
       {screenshots.length > 1 && (
-        <span className="absolute top-4 left-4 rounded-full bg-black/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
+        <span className="absolute top-4 left-4 rounded-full bg-black/75 px-2.5 py-1 text-xs font-semibold text-white">
           {screenshots.length} screenshots
         </span>
       )}
-      <GlassButton
-        onClick={() => onOpen(project)}
-        aria-haspopup="dialog"
-        aria-label={`View screenshots of ${name}`}
-        material="tinted"
-        icon={<AppIcon icon={Eye} />}
-        iconPosition="start"
-        // Dark tinted glass: the screenshot under it can be any colour.
-        className="!absolute right-4 bottom-4 bg-neutral-900 text-white"
-      >
-        View
-      </GlassButton>
+      <div className="absolute right-4 bottom-4 flex">
+        <GlassButton
+          onClick={() => onOpen(project)}
+          aria-haspopup="dialog"
+          aria-label={`View screenshots of ${name}`}
+          material="tinted"
+          icon={<AppIcon icon={Eye} />}
+          iconPosition="start"
+          // Dark tinted glass: the screenshot under it can be any colour.
+          className="bg-neutral-900 text-white"
+        >
+          View
+        </GlassButton>
+      </div>
     </div>
   );
 };
@@ -87,7 +93,7 @@ const ProjectBody = ({ project, featured }) => {
   return (
     <div className="flex flex-col p-3 sm:p-4 lg:py-8">
       {featured && <Label as="span" className="mb-4">Featured</Label>}
-      <h2 className="text-[2rem] leading-tight font-semibold tracking-tight sm:text-[2.5rem]">{name}</h2>
+      <h2 className={cn('text-[2rem] leading-tight font-semibold tracking-tight sm:text-[2.5rem]', opticalEdge(name))}>{name}</h2>
       <ProjectMeta role={project?.role} duration={project?.duration} className="mt-3" />
       <p className="mt-5 flex-1 text-lg leading-relaxed text-muted">{project?.description}</p>
       {shownTech.length > 0 && (
@@ -97,7 +103,7 @@ const ProjectBody = ({ project, featured }) => {
         </ul>
       )}
       {copy && (
-        <div className="mt-8">
+        <div className="mt-8 flex">
           <GlassButton asChild iconPosition="start" icon={<AppIcon icon={copy.icon} />} className="bg-neutral-100 dark:bg-neutral-800 dark:text-white" material="tinted">
             <a href={link} target="_blank" rel="noopener noreferrer" aria-label={copy.aria}>{copy.label}</a>
           </GlassButton>
@@ -109,7 +115,9 @@ const ProjectBody = ({ project, featured }) => {
 
 /**
  * One project as a wide case-study card: screenshot and story side by side,
- * alternating sides down the page (stacked on small screens).
+ * alternating sides down the page. Stacked on small screens, the cards
+ * alternate too (screenshot first, then story first), keeping the source
+ * order the reading order everywhere.
  */
 const ProjectCard = ({ project, onOpen, featured, flip, eager }) => {
   const hasShot = Array.isArray(project?.screenshots) && project.screenshots.length > 0;
@@ -122,8 +130,10 @@ const ProjectCard = ({ project, onOpen, featured, flip, eager }) => {
         hasShot && (flip ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]' : 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]'),
       )}
     >
-      <div className={cn(flip && 'lg:order-last')}><Shot project={project} onOpen={onOpen} eager={eager} /></div>
+      {/* Source order is the reading order (no CSS `order`), so Tab follows the eye. */}
+      {!flip && <div><Shot project={project} onOpen={onOpen} eager={eager} /></div>}
       <ProjectBody project={project} featured={featured} />
+      {flip && <div><Shot project={project} onOpen={onOpen} eager={eager} /></div>}
     </Panel>
   );
 };
@@ -158,7 +168,7 @@ const ProjectDialog = ({ project: requested, onClose }) => {
           <div className={cn('grid min-h-0 gap-6', count > 0 && 'md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]')}>
             {count > 0 && (
               <div className="relative isolate grid aspect-[4/3] place-items-center overflow-hidden rounded-[28px] bg-neutral-950 md:aspect-auto md:min-h-[26rem]">
-                <img src={resolveAsset(screenshots[index])} alt={`${project.name} screenshot ${index + 1}`} className="max-h-[70dvh] size-full object-contain" />
+                <img src={resolveAsset(screenshots[index])} srcSet={resolveSrcSet(screenshots[index])} sizes="(min-width: 768px) 38rem, 100vw" alt={`${project.name} screenshot ${index + 1}`} className="max-h-[70dvh] size-full object-contain" />
                 {count > 1 && (
                   <>
                     <GlassButton aria-label="Previous screenshot" onClick={() => step(-1)} tint={0.2} className="!absolute top-1/2 left-3 w-10 -translate-y-1/2 !px-0">
@@ -185,7 +195,7 @@ const ProjectDialog = ({ project: requested, onClose }) => {
               </div>
               <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
                 {copy && (
-                  <GlassButton asChild size="lg" material="tinted" iconPosition="start" icon={<AppIcon icon={copy.icon} />} className="bg-accent text-white">
+                  <GlassButton asChild size="lg" material="tinted" iconPosition="start" icon={<AppIcon icon={copy.icon} />} className={PRIMARY}>
                     <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={copy.aria}>{copy.label}</a>
                   </GlassButton>
                 )}

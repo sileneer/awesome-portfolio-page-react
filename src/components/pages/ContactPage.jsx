@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, AtSign, Clock, Copy, Globe, MapPin, MessageCircle, PenLine, Phone, Send } from 'lucide';
 import { Field, FieldLabel } from '@ui-sdk/react/field';
-import { GlassActionButton, GlassButton, GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass';
+import { GlassButton, GlassButtonGroup, GlassButtonGroupItem } from '@/components/liquid-glass';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
 import { toast } from '@/components/liquid-glass/glass-toast';
 import { Facebook, Github, Linkedin, Twitter } from '../brandIcons';
@@ -13,6 +13,7 @@ import Panel from '../ui/Panel';
 import Label from '../ui/Label';
 import GlassStats from '../ui/GlassStats';
 import AvailabilityDot from '../ui/AvailabilityDot';
+import { PRIMARY } from '../../utils/glass';
 
 /**
  * One way to reach me: an icon, a label, the value as a mailto:/tel: link,
@@ -29,10 +30,6 @@ const ContactMethod = ({ icon, label, value, href, copyLabel, onCopy }) => (
     <GlassButton onClick={onCopy} aria-label={copyLabel} title={copyLabel} material="tinted" className="w-10 shrink-0 bg-neutral-100 !px-0 dark:bg-neutral-800 dark:text-white" icon={<AppIcon icon={Copy} />} />
   </li>
 );
-
-// Both fields draw an edge of at least 3:1 against the panel (WCAG 1.4.11):
-// the glass field through its outline, the textarea through its border.
-const FIELD_EDGE = { outlineAlpha: 0.5, outlineWidth: 1, dark: { outlineColor: '#ffffff', outlineAlpha: 0.45 } };
 
 /**
  * A mailto: composer — there is no backend, so "sending" opens the visitor's
@@ -51,10 +48,11 @@ const Composer = ({ email }) => {
     window.location.href = `mailto:${email}${query ? `?${query}` : ''}`;
   };
   return (
+    // Both fields draw a border of at least 3:1 against the panel (WCAG 1.4.11).
     <form onSubmit={submit} className="flex flex-1 flex-col gap-5" aria-label="Write an email">
       <Field name="subject" className="flex flex-col gap-2">
         <FieldLabel className="px-1 text-sm font-medium">Subject</FieldLabel>
-        <GlassInput size="lg" placeholder="Project, role or question" start={<AppIcon icon={PenLine} />} className="w-full" optics={FIELD_EDGE} />
+        <GlassInput size="lg" placeholder="Project, role or question" start={<AppIcon icon={PenLine} className="text-fg" />} inputClassName="text-fg" className="w-full !border-fg/45 !shadow-xs" />
       </Field>
       <label className="flex flex-1 flex-col gap-2">
         <span className="px-1 text-sm font-medium">Message</span>
@@ -68,7 +66,7 @@ const Composer = ({ email }) => {
         />
       </label>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <GlassButton type="submit" size="lg" material="tinted" icon={<AppIcon icon={Send} />} className="bg-accent text-white">
+        <GlassButton type="submit" size="lg" material="tinted" icon={<AppIcon icon={Send} />} className={PRIMARY}>
           Email me
         </GlassButton>
         <p className="text-sm text-muted">Opens your mail app with this message ready to send.</p>
@@ -107,7 +105,7 @@ const ContactPage = ({ data }) => {
   const stats = [
     { label: 'Typical reply', value: contact.responseTime || 'Within 24 hours', icon: Clock },
     ...(personalInfo.location ? [{ label: 'Location', value: personalInfo.location, icon: MapPin }] : []),
-    { label: 'Status', value: 'Available', tile: <AvailabilityDot className="size-3.5 [&>span]:size-3.5" /> },
+    { label: 'Status', value: 'Available', tile: <AvailabilityDot /> },
   ];
 
   return (
@@ -124,11 +122,10 @@ const ContactPage = ({ data }) => {
             {personalInfo.email}
           </a>
           <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <GlassActionButton size="lg" material="tinted" className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white" icon={<AppIcon icon={Copy} />} pendingLabel="Copying" successLabel="Copied"
-              errorLabel="Copy failed — try again" resetAfter={2400}
-              onAction={() => navigator.clipboard.writeText(personalInfo.email)}>
+            <GlassButton size="lg" material="tinted" className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white" icon={<AppIcon icon={Copy} />}
+              onClick={() => copy(personalInfo.email, 'Email')}>
               Copy email
-            </GlassActionButton>
+            </GlassButton>
             <p className="flex items-center gap-2.5 text-sm font-medium text-fg">
               <AvailabilityDot /> Open to new projects
             </p>
@@ -159,9 +156,9 @@ const ContactPage = ({ data }) => {
           )}
 
           {socialLinks.length > 0 && (
-            <Panel as="section" aria-labelledby="online" className="p-6 sm:p-8">
+            <Panel as="section" aria-labelledby="online" className="flex flex-col p-6 sm:p-8">
               <SectionHeading id="online" icon={Globe} variant="panel">Find me online</SectionHeading>
-              <GlassButtonGroup aria-label="Profiles" orientation="vertical" size="lg" className="w-full bg-neutral-100 dark:bg-neutral-800 dark:text-white">
+              <GlassButtonGroup aria-label="Profiles" orientation="vertical" size="lg" className="w-full bg-neutral-100 dark:bg-neutral-800 dark:text-white !rounded-3xl [&>canvas]:rounded-[20px]">
                 {socialLinks.map((social) => (
                   <GlassButtonGroupItem key={social.name} asChild className="w-full !justify-start">
                     <a href={social.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${social.name} profile in a new tab`}>
