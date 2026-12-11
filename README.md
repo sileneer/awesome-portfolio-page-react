@@ -9,7 +9,7 @@
 - **🫧 Liquid Glass UI**: Navigation dock, buttons, tabs, select, dialog, toasts, and stat cards are live WebGL glass that refracts the page behind them
 - **📱 Responsive Design**: Built-in responsive breakpoints for all device sizes
 - **🏠 Home Page**: Professional landing page with hero section and highlight cards
-- **📄 Resume Section**: Experience timeline, education, skills, languages, certifications, awards, and interests, with a sticky section navigator
+- **📄 Resume Section**: Experience and education ledger, skills, languages, certifications, awards, and interests, with a sticky section navigator
 - **💼 Projects Showcase**: Technology filter (glass select) and project cards with a glass detail dialog (screenshot gallery, role/duration, technologies, and links)
 - **📚 Research & Publications**: Year-grouped papers, explicit statuses, featured work, expandable abstracts, citation copying, research projects, and an optional Home preview
 - **📞 Contact Page**: Copyable contact methods with toast confirmations, a mailto message composer, an at-a-glance stat strip (reply time, location, availability), and a social links list
@@ -110,7 +110,7 @@ src/
 │   ├── ui/                   # Primitives: Container, Panel, Pill, Label, GlassStats, InPageNav…
 │   └── pages/
 │       ├── HomePage.jsx      # Landing page with hero and stat cards
-│       ├── ResumePage.jsx    # Résumé sections, timeline, and section nav
+│       ├── ResumePage.jsx    # Résumé ledger, skills, recognition, and section nav
 │       ├── ProjectsPage.jsx  # Projects grid with filter + detail dialog
 │       ├── ResearchPage.jsx  # Publications, featured work, and research projects
 │       ├── ContactPage.jsx   # Stat strip, contact methods, composer, socials
@@ -144,11 +144,10 @@ src/
 
 ### Resume Page
 - Intro band with a professional summary, at-a-glance stats (years, roles, skills, certifications), and a downloadable CV link
-- Sticky section navigation (desktop) with scrollspy that tracks the current section as you scroll
-- Work experience on a single-rail timeline — optional company logos, location, achievements, and technologies per role
-- Education with GPA, coursework, and activities
-- Skills, languages, and interests shown as tag badges
-- Certifications and awards with optional credential links
+- A sticky aside (desktop) with a scrollspy section navigator, your languages and your interests
+- Experience and education as one ledger: dates in a margin column, then each entry — optional company logos, location, highlights, technologies, grades, coursework, and activities; the current role is marked
+- Skills in a tile of colour, switchable by category
+- Certifications and awards side by side under "Recognition", with optional credential links
 
 ### Projects Page
 - Intro band with project and technology counts

@@ -326,7 +326,13 @@ per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
     ways" lists only the alternate email and phone (the tests require each
     contact detail to appear exactly once).
   - The Research in-page aside also carries research areas and profile
-    links; only the `InPageNav` widget itself is shared with the Résumé.
+    links; the Résumé aside carries languages and interests (as mono-label
+    `h2`s with pills), so its nav lists only the main column's sections.
+    Only the `InPageNav` widget itself is shared between them.
+  - Résumé Experience and Education share one ledger (`Ledger`/`LedgerRow`
+    in `ResumePage.jsx`): a `Panel` list split by hairlines, dates in a
+    `9rem` margin column. Certifications and Awards sit in one "Recognition"
+    panel, each keeping its own heading and `#certifications`/`#awards` id.
 - **Unknown URLs** render `NotFoundPage` (the `*` route in `App.jsx`), never
   a silent redirect to Home. It is not registered in `PAGE_COMPONENTS`
   because navigation.json must not be able to address it.

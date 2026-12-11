@@ -36,6 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to your initials. The colour band behind stat cards and the frame of light
   around the Home portrait are blurred into soft glows, and Home's project and
   technology counts no longer carry a "+".
+- The Résumé is redesigned: experience and education read as one ledger
+  (dates in a margin column, the current role marked, highlights in two
+  columns), languages and interests move into the sticky aside beside the
+  section nav, the skills tile gains a headline count, and certifications and
+  awards share one "Recognition" panel.
 - The design-system layer moved from `src/theme/` (MUI theme, tokens, `sx`
   variants) to colour tokens in `src/index.css` plus Tailwind primitives in
   `src/components/ui/` (`Container`, `Panel`, `Pill`, `Label`, `GlassStats`,
