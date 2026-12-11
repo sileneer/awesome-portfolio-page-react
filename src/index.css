@@ -179,8 +179,10 @@
 }
 
 /* A band of the page's light behind a row of glass widgets (stats, status), so
-   their frost has something to bend even where the wallpaper is pale. */
+   their frost has something to bend even where the wallpaper is pale. Blurred
+   into a soft glow, so the band has no visible edge. */
 .ribbon {
+  filter: blur(36px);
   background:
     radial-gradient(60% 140% at 0% 50%, rgb(var(--light-2) / 0.75), transparent 70%),
     radial-gradient(50% 140% at 50% 50%, rgb(var(--light-1) / 0.7), transparent 72%),

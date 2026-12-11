@@ -101,7 +101,7 @@ See [PORTFOLIO_DATA_STRUCTURE.md](./docs/PORTFOLIO_DATA_STRUCTURE.md) for comple
 src/
 ├── components/
 │   ├── liquid-glass/         # Liquid Glass UI, vendored verbatim — never edit
-│   ├── Navigation.jsx        # Glass header: brand, page links (a bottom dock on phones), theme toggle
+│   ├── Navigation.jsx        # Glass header: brand (photo or initials), page links (a bottom dock on phones), theme toggle
 │   ├── ThemeToggle.jsx       # Light / dark / system toggle with a page sweep
 │   ├── Footer.jsx            # Footer with attribution
 │   ├── PageIntro.jsx         # Shared interior header and Home eyebrow styling

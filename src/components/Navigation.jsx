@@ -5,6 +5,7 @@ import AppIcon from './AppIcon';
 import ThemeToggle from './ThemeToggle';
 import Container from './ui/Container';
 import { cn } from '../utils/cn';
+import { resolveAsset } from '../utils/assets';
 
 // Icon *data* from lucide, rendered through AppIcon/morphicons — see AGENT.md.
 const ICONS = { home: Home, resume: FileText, projects: LayoutGrid, research: BookOpen, contact: Mail };
@@ -15,7 +16,8 @@ const initials = (name = '') =>
 /**
  * The site header: one row of glass fixed over the page, so the content
  * scrolls under the controls and they bend it. The owner's mark at one end, the
- * theme at the other and the pages between them.
+ * theme at the other and the pages between them. The mark is the owner's
+ * photo (`personalInfo.photo`), or their initials when there is none.
  *
  * The pages work as the library's tabs do: the current page carries a flat
  * highlight, and `GlassLens` (the lens `GlassTabs` is built on) slides it to the
@@ -33,6 +35,7 @@ const Navigation = ({ data }) => {
   const { pathname } = useLocation();
   const isActive = (path) => (path === '/' ? pathname === '/' : pathname.startsWith(path));
   const brand = data.navigation.brand ?? data.personalInfo?.name ?? '';
+  const photo = data.personalInfo?.photo ? resolveAsset(data.personalInfo.photo) : null;
   const items = data.navigation.menuItems;
   const current = items.find((item) => isActive(item.path))?.path ?? null;
 
@@ -41,9 +44,13 @@ const Navigation = ({ data }) => {
       <Container className="flex h-20 items-center justify-between gap-3 sm:h-24">
         <GlassButton asChild size="lg" className="pointer-events-auto !pl-1.5 font-semibold tracking-tight">
           <Link to="/">
-            <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,rgb(var(--light-2)),rgb(var(--light-1))_55%,rgb(var(--light-3)))] text-[13px] font-bold text-white">
-              {initials(brand)}
-            </span>
+            {photo ? (
+              <img src={photo} alt="" aria-hidden="true" width={36} height={36} className="size-9 shrink-0 rounded-full object-cover" />
+            ) : (
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,rgb(var(--light-2)),rgb(var(--light-1))_55%,rgb(var(--light-3)))] text-[13px] font-bold text-white">
+                {initials(brand)}
+              </span>
+            )}
             <span className="max-[400px]:sr-only">{brand}</span>
           </Link>
         </GlassButton>

@@ -163,8 +163,8 @@ const HomePage = ({ data }) => {
 
   const stats = [
     { value: withPlus(years), label: 'Years experience', icon: Briefcase },
-    { value: withPlus(projects.length), label: 'Projects completed', icon: FolderOpen },
-    { value: withPlus(skills.length), label: 'Technologies', icon: Lightbulb },
+    { value: projects.length, label: 'Projects completed', icon: FolderOpen },
+    { value: skills.length, label: 'Technologies', icon: Lightbulb },
   ];
 
   return (
