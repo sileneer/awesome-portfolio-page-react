@@ -144,13 +144,13 @@ const FeaturedWork = ({ featured, onReveal }) => {
   return (
     <section id="featured-work" aria-label="Featured work" className="glow scroll-mt-8 rounded-[32px] p-7 sm:p-12">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.16em] text-fg/70 uppercase">
+        <h2 className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.16em] text-fg uppercase">
           <AppIcon icon={Sparkles} size={14} /> Featured work
         </h2>
         <Pill className="border-transparent bg-white/80 dark:bg-neutral-900/70">{statuses[item.status]}</Pill>
       </div>
       <p className="mt-6 max-w-[24ch] text-[1.875rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-[2.75rem]">{item.title}</p>
-      {place && <p className="mt-2 font-serif text-xl text-fg/75 italic sm:text-2xl">{place}</p>}
+      {place && <p className="mt-2 font-serif text-xl text-fg italic sm:text-2xl">{place}</p>}
       <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-fg/80">{item.contribution ?? item.summary}</p>
       <div className="mt-8 flex flex-wrap items-center gap-3">
         <Resources links={item.links} title={item.title} onGlow />
@@ -305,7 +305,7 @@ const ResearchPage = ({ data }) => {
             <div className="glow flex flex-col gap-6 rounded-[32px] p-7 sm:flex-row sm:items-center sm:justify-between sm:p-12">
               <div>
                 <h2 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] sm:text-[2.25rem]">Have a research question <span className="serif-accent">in common?</span></h2>
-                <p className="mt-2 text-fg/75">Get in touch to discuss ideas and collaboration.</p>
+                <p className="mt-2 text-fg">Get in touch to discuss ideas and collaboration.</p>
               </div>
               <GlassButton asChild size="lg" material="tinted" icon={<AppIcon icon={ArrowRight} />} className="shrink-0 bg-accent text-white">
                 <RouterLink to="/contact">Let’s talk</RouterLink>

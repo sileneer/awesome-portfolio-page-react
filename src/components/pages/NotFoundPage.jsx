@@ -20,9 +20,10 @@ const NotFoundPage = ({ data }) => {
 
   return (
     <Container className="relative isolate">
-      {/* The numerals are decoration: the eyebrow already says "Error 404". */}
+      {/* The numerals are decoration: the eyebrow already says "Error 404". Hidden on
+          phones, where they would sit behind the title. */}
       <p aria-hidden="true"
-        className="pointer-events-none absolute -top-10 right-4 -z-10 font-serif text-[clamp(9rem,4rem+26vw,24rem)] leading-none tracking-[-0.04em] text-[rgb(var(--light-1)/0.16)] italic select-none sm:right-8 dark:text-[rgb(var(--light-1)/0.22)]">
+        className="pointer-events-none absolute -top-10 right-4 -z-10 max-sm:hidden font-serif text-[clamp(9rem,4rem+26vw,24rem)] leading-none tracking-[-0.04em] text-[rgb(var(--light-1)/0.16)] italic select-none sm:right-8 dark:text-[rgb(var(--light-1)/0.22)]">
         404
       </p>
       <PageIntro
@@ -44,7 +45,7 @@ const NotFoundPage = ({ data }) => {
         </div>
         {otherPages.length > 0 && (
           <nav aria-label="Other pages" className="max-w-full">
-            <Label className="mb-3 text-fg/70">Or try one of these</Label>
+            <Label onGlow className="mb-3">Or try one of these</Label>
             <GlassButtonGroup aria-label="Pages" size="lg" className="max-w-full flex-wrap bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white">
               {otherPages.map((item) => (
                 <GlassButtonGroupItem key={item.path} asChild>

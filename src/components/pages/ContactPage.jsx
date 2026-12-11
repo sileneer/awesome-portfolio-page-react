@@ -26,9 +26,13 @@ const ContactMethod = ({ icon, label, value, href, copyLabel, onCopy }) => (
         {value}
       </a>
     </div>
-    <GlassButton onClick={onCopy} aria-label={copyLabel} material="tinted" className="w-10 shrink-0 bg-neutral-100 !px-0 dark:bg-neutral-800 dark:text-white" icon={<AppIcon icon={Copy} />} />
+    <GlassButton onClick={onCopy} aria-label={copyLabel} title={copyLabel} material="tinted" className="w-10 shrink-0 bg-neutral-100 !px-0 dark:bg-neutral-800 dark:text-white" icon={<AppIcon icon={Copy} />} />
   </li>
 );
+
+// Both fields draw an edge of at least 3:1 against the panel (WCAG 1.4.11):
+// the glass field through its outline, the textarea through its border.
+const FIELD_EDGE = { outlineAlpha: 0.5, outlineWidth: 1, dark: { outlineColor: '#ffffff', outlineAlpha: 0.45 } };
 
 /**
  * A mailto: composer — there is no backend, so "sending" opens the visitor's
@@ -50,16 +54,17 @@ const Composer = ({ email }) => {
     <form onSubmit={submit} className="flex flex-1 flex-col gap-5" aria-label="Write an email">
       <Field name="subject" className="flex flex-col gap-2">
         <FieldLabel className="px-1 text-sm font-medium">Subject</FieldLabel>
-        <GlassInput size="lg" placeholder="Project, role or question" start={<AppIcon icon={PenLine} />} className="w-full" />
+        <GlassInput size="lg" placeholder="Project, role or question" start={<AppIcon icon={PenLine} />} className="w-full" optics={FIELD_EDGE} />
       </Field>
       <label className="flex flex-1 flex-col gap-2">
         <span className="px-1 text-sm font-medium">Message</span>
         <textarea
+          name="message"
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           rows={5}
           placeholder="A few lines about what you have in mind."
-          className="min-h-36 w-full flex-1 resize-y rounded-3xl border border-line bg-surface-strong/60 px-5 py-4 leading-relaxed placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+          className="min-h-36 w-full flex-1 resize-y rounded-3xl border border-fg/45 bg-surface-strong/60 px-5 py-4 leading-relaxed placeholder:text-muted/70"
         />
       </label>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -113,7 +118,7 @@ const ContactPage = ({ data }) => {
       {personalInfo.email && (
         // The address is the page: set large over the page light, with the one async action beside it.
         <section aria-labelledby="write-to" className="glow rounded-[40px] p-7 sm:p-12 lg:p-14">
-          <Label as="h2" id="write-to" className="text-fg/70">The quickest way to reach me</Label>
+          <Label as="h2" id="write-to" onGlow>The quickest way to reach me</Label>
           <a href={`mailto:${personalInfo.email}`}
             className="mt-5 block text-[clamp(1.75rem,0.9rem+4.4vw,4.75rem)] leading-[1.02] font-semibold tracking-[-0.045em] [overflow-wrap:anywhere] decoration-2 underline-offset-[0.14em] hover:underline">
             {personalInfo.email}
@@ -124,7 +129,7 @@ const ContactPage = ({ data }) => {
               onAction={() => navigator.clipboard.writeText(personalInfo.email)}>
               Copy email
             </GlassActionButton>
-            <p className="flex items-center gap-2.5 text-sm font-medium text-fg/75">
+            <p className="flex items-center gap-2.5 text-sm font-medium text-fg">
               <AvailabilityDot /> Open to new projects
             </p>
           </div>

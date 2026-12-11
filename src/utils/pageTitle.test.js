@@ -9,9 +9,15 @@ describe('pageTitle', () => {
     );
   });
 
+  it('uses "page: what it holds | name" on the built-in pages', () => {
+    expect(pageTitle({ name: 'Projects', path: '/projects', component: 'ProjectsPage' }, personalInfo)).toBe(
+      'Projects: selected work and case studies | Ada Lovelace',
+    );
+  });
+
   it('uses "page | name" on other routes', () => {
-    expect(pageTitle({ name: 'Projects', path: '/projects' }, personalInfo)).toBe(
-      'Projects | Ada Lovelace',
+    expect(pageTitle({ name: 'Page not found', path: '*' }, personalInfo)).toBe(
+      'Page not found | Ada Lovelace',
     );
   });
 });

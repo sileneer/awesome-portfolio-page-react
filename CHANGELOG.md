@@ -57,6 +57,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adds the `@/` import alias (Vite + `jsconfig.json`), UI SDK
   (`@ui-sdk/core`, `@ui-sdk/react`, pinned) and jsdom stubs for UI SDK, canvas
   and the Web Animations API in `src/setupTests.js`.
+- A design and accessibility audit pass across every page, light and dark,
+  desktop and phone:
+  - Every control shows the site's one focus ring, glass buttons, the theme
+    switch and the header mark included (they showed none before).
+  - Text on glow tiles reaches 4.5:1: overlines, secondary lines and the
+    Résumé's unselected skill tabs are darker, and the italic accent word takes
+    a share of the text colour over a glow. The projects' "View" button is
+    dark tinted glass, legible over any screenshot.
+  - The header's page tabs are one stop in the Tab order; the arrow keys,
+    Home and End move between pages.
+  - Home's skills belt has a pause button; paused, it becomes a still list
+    with every skill readable. It also stops while off screen.
+  - Inner page titles say what the page holds (for example
+    "Projects: selected work and case studies | Name").
+  - The message field and the subject field have edges of at least 3:1; copy
+    buttons have tooltips; link names start with their visible text; form
+    controls have names; headings balance their lines and paragraphs avoid
+    one-word last lines; taps on controls no longer wait for a double-tap zoom.
+  - Smaller fixes: the portrait loads first, the first project screenshot is
+    not lazy, nested corners are concentric, and the decorative 404 numerals
+    no longer sit behind the title on phones.
+  - `Label` takes `onGlow` and `Pill` takes `size`: `cn` only joins class
+    names, so a colour or size passed in `className` did not reliably win.
 
 ## [2.4.0] - 2026-12-10
 

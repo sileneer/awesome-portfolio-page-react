@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useInRouterContext } from 'react-router-dom';
-import { ArrowRight, Briefcase, FolderOpen, Lightbulb, Mail, MapPin, Sparkles } from 'lucide';
+import { ArrowRight, Briefcase, FolderOpen, Lightbulb, Mail, MapPin, Pause, Play, Sparkles } from 'lucide';
 import { GlassButton, GlassCard } from '@/components/liquid-glass';
 import { Github, Linkedin } from '../brandIcons';
 import AppIcon from '../AppIcon';
@@ -14,6 +14,7 @@ import GlassStats from '../ui/GlassStats';
 import AvailabilityDot from '../ui/AvailabilityDot';
 import { yearsOfExperience } from '../../utils/experience';
 import { resolveAsset } from '../../utils/assets';
+import { cn } from '../../utils/cn';
 
 const withPlus = (n) => `${n}${n > 0 ? '+' : ''}`;
 const pathOf = (data, component) => data?.navigation?.menuItems?.find((item) => item.component === component)?.path;
@@ -44,14 +45,15 @@ const Portrait = ({ photo, name, location }) => (
       alt={`Portrait of ${name}`}
       width={480}
       height={600}
-      className="relative aspect-[4/5] w-full rounded-[40px] object-cover shadow-[0_40px_90px_-40px_rgb(12_12_16/0.7)]"
+      fetchPriority="high"
+      className="relative aspect-[4/5] w-full rounded-[40px] object-cover shadow-[0_40px_90px_-40px_rgb(12_12_16/0.7)] dark:ring-1 dark:ring-white/10"
     />
-    <GlassCard tint={0.6} className="absolute right-5 bottom-5 left-5 flex items-center gap-3 rounded-[26px] px-5 py-4">
+    <GlassCard tint={0.6} className="absolute right-5 bottom-5 left-5 flex items-center gap-3 rounded-[20px] px-5 py-4">
       <AvailabilityDot />
       <div className="min-w-0">
         <p className="leading-tight font-semibold">Available for work</p>
         {location && (
-          <p className="mt-1 flex items-center gap-1.5 text-sm font-medium opacity-75">
+          <p className="mt-1 flex items-center gap-1.5 text-sm font-medium">
             <AppIcon icon={MapPin} size={14} /> {location}
           </p>
         )}
@@ -87,9 +89,9 @@ const ProjectTile = ({ project, projectsPath }) => {
     <div className="glow relative isolate flex flex-col overflow-hidden rounded-3xl p-7 sm:p-8 lg:col-span-2">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <Label as="span" className="text-fg/70">Featured project</Label>
+          <Label as="span" onGlow>Featured project</Label>
           <p className="mt-3 text-[1.75rem] leading-tight font-semibold tracking-tight">{project.name}</p>
-          {project.role && <p className="mt-1 text-fg/75">{project.role}</p>}
+          {project.role && <p className="mt-1 text-fg">{project.role}</p>}
         </div>
         <PageButton to={projectsPath} className="shrink-0 max-sm:hidden">All projects</PageButton>
       </div>
@@ -105,37 +107,68 @@ const ProjectTile = ({ project, projectsPath }) => {
   );
 };
 
+// True while the element is on screen (always true where IntersectionObserver is missing).
+const useOnScreen = (ref) => {
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref]);
+  return onScreen;
+};
+
 /**
  * The toolkit: every skill as a pill on a slow belt. Two copies of the list
- * make the loop seamless; the second is hidden from assistive tech. With
- * reduced motion the belt stops and the list simply wraps.
+ * make the loop seamless; the second is hidden from assistive tech. The belt
+ * moves for longer than five seconds, so it has a pause button (WCAG 2.2.2):
+ * paused, it becomes a still, wrapped list with no fading edges, so every
+ * skill can be read — the same list reduced motion shows. It also stops on
+ * hover and whenever it is off screen.
  */
-const SkillsTile = ({ skills }) => (
-  <Panel className="overflow-hidden py-7 sm:py-8 lg:col-span-3">
-    <div className="flex items-baseline justify-between gap-4 px-7 sm:px-8">
-      <Label as="span">Toolkit</Label>
-      <span className="text-sm text-muted">{skills.length} technologies</span>
-    </div>
-    <div className="mt-6 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] motion-reduce:[mask-image:none]">
-      <div className="flex w-max gap-2.5 motion-safe:animate-marquee motion-safe:hover:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:flex-wrap motion-reduce:px-7">
-        {[0, 1].map((copy) => (
-          <ul key={copy} aria-hidden={copy === 1 || undefined} aria-label={copy === 0 ? 'Skills' : undefined}
-            className={copy === 1 ? 'flex gap-2.5 motion-reduce:hidden' : 'flex gap-2.5 motion-reduce:flex-wrap'}>
-            {skills.map((skill) => (
-              <li key={skill}><Pill className="px-4 py-1.5 text-sm whitespace-nowrap">{skill}</Pill></li>
-            ))}
-          </ul>
-        ))}
+const SkillsTile = ({ skills }) => {
+  const belt = useRef(null);
+  const onScreen = useOnScreen(belt);
+  const [paused, setPaused] = useState(false);
+  const toggleLabel = paused ? 'Play the skills belt' : 'Pause the skills belt';
+  return (
+    <Panel className="overflow-hidden py-7 sm:py-8 lg:col-span-3">
+      <div className="flex items-center justify-between gap-4 px-7 sm:px-8">
+        <Label as="span">Toolkit</Label>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted">{skills.length} technologies</span>
+          <GlassButton onClick={() => setPaused((value) => !value)} aria-label={toggleLabel} title={toggleLabel}
+            material="tinted" icon={<AppIcon icon={paused ? Play : Pause} />}
+            className="w-10 shrink-0 bg-neutral-100 !px-0 motion-reduce:hidden dark:bg-neutral-800 dark:text-white" />
+        </div>
       </div>
-    </div>
-  </Panel>
-);
+      <div ref={belt} className={paused ? 'mt-6' : 'mt-6 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] motion-reduce:[mask-image:none]'}>
+        {/* Off screen, an inline pause: it outranks the animation shorthand. */}
+        <div style={onScreen ? undefined : { animationPlayState: 'paused' }}
+          className={paused
+            ? 'flex flex-wrap gap-2.5 px-7 sm:px-8'
+            : 'flex w-max gap-2.5 motion-safe:animate-marquee motion-safe:hover:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:flex-wrap motion-reduce:px-7'}>
+          {(paused ? [0] : [0, 1]).map((copy) => (
+            <ul key={copy} aria-hidden={copy === 1 || undefined} aria-label={copy === 0 ? 'Skills' : undefined}
+              className={copy === 1 ? 'flex gap-2.5 motion-reduce:hidden' : cn('flex gap-2.5', paused ? 'flex-wrap' : 'motion-reduce:flex-wrap')}>
+              {skills.map((skill) => (
+                <li key={skill}><Pill size="lg" className="whitespace-nowrap">{skill}</Pill></li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </Panel>
+  );
+};
 
 // The closing prompt: an invitation over the page's light.
 const ContactTile = ({ email, contactPath }) => (
   <div className="glow flex flex-col gap-8 rounded-3xl p-8 sm:p-12 lg:col-span-3 lg:flex-row lg:items-end lg:justify-between">
     <div>
-      <Label as="span" className="text-fg/70">What’s next</Label>
+      <Label as="span" onGlow>What’s next</Label>
       <p className="mt-4 max-w-[18ch] text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.035em] sm:text-5xl">
         Have an idea? <span className="serif-accent">Let’s build it.</span>
       </p>

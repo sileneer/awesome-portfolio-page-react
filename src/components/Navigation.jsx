@@ -24,13 +24,30 @@ const initials = (name = '') =>
  * next page as clear glass that bends the labels it passes; press, hold and
  * drag work too. The lens needs its options to carry role="tab", so each item
  * is a router link marked as a tab (`aria-selected`), and the current one keeps
- * `aria-current="page"`.
+ * `aria-current="page"`. As tabs, the row is one stop in the Tab order (the
+ * current page); the arrow keys, Home and End move between pages and Enter
+ * follows the link.
  *
  * Below `md` the pages leave the row and become a dock at the bottom of the
  * screen (icons, names kept for screen readers); the footer owns the bottom
  * clearance for it. The bar itself is not a surface: only the controls are
  * glass, and the empty space between them lets clicks through.
  */
+// Arrow keys, Home and End move focus along the tabs (wrapping at the ends).
+const STEPS = { ArrowRight: 1, ArrowLeft: -1 };
+const moveFocus = (event) => {
+  const tabs = [...event.currentTarget.querySelectorAll('[role="tab"]')];
+  const index = tabs.indexOf(event.target);
+  if (index < 0) return;
+  let next;
+  if (event.key in STEPS) next = (index + STEPS[event.key] + tabs.length) % tabs.length;
+  else if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = tabs.length - 1;
+  else return;
+  event.preventDefault();
+  tabs[next].focus();
+};
+
 const Navigation = ({ data }) => {
   const { pathname } = useLocation();
   const isActive = (path) => (path === '/' ? pathname === '/' : pathname.startsWith(path));
@@ -38,6 +55,7 @@ const Navigation = ({ data }) => {
   const photo = data.personalInfo?.photo ? resolveAsset(data.personalInfo.photo) : null;
   const items = data.navigation.menuItems;
   const current = items.find((item) => isActive(item.path))?.path ?? null;
+  const tabStop = current ?? items[0]?.path;
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40">
@@ -56,14 +74,14 @@ const Navigation = ({ data }) => {
         </GlassButton>
 
         <nav aria-label="Primary" className="pointer-events-auto max-md:fixed max-md:bottom-4 max-md:left-1/2 max-md:-translate-x-1/2">
-          <div role="tablist" aria-label="Pages" data-glass-host=""
+          <div role="tablist" aria-label="Pages" data-glass-host="" onKeyDown={moveFocus}
             className="relative isolate inline-flex items-center gap-1 rounded-full border border-line bg-[rgb(12_12_16/0.05)] p-1 backdrop-blur-xl dark:bg-white/[0.07]">
             <GlassLens value={current} orientation="horizontal" />
             {items.map((item) => {
               const active = item.path === current;
               return (
                 <Link key={item.path} to={item.path} role="tab" aria-selected={active} aria-current={active ? 'page' : undefined}
-                  aria-label={item.name}
+                  aria-label={item.name} tabIndex={item.path === tabStop ? 0 : -1}
                   className={cn(
                     'relative inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200 select-none max-md:w-11 max-md:px-0 [[data-glass-moving]_&]:transition-none [&_svg]:size-4 [&_svg]:shrink-0',
                     active

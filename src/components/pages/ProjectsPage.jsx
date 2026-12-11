@@ -20,8 +20,8 @@ const ALL = 'all';
 
 const isGithubLink = (link) => typeof link === 'string' && link.includes('github.com');
 const linkCopy = (link, name) => (isGithubLink(link)
-  ? { label: 'View Code', aria: `View source code of ${name} in a new tab`, icon: Github }
-  : { label: 'Live Demo', aria: `Open live demo of ${name} in a new tab`, icon: ExternalLink });
+  ? { label: 'View Code', aria: `View code of ${name} (opens in a new tab)`, icon: Github }
+  : { label: 'Live Demo', aria: `Live demo of ${name} (opens in a new tab)`, icon: ExternalLink });
 
 // Role · duration meta row, shared by the card and the detail dialog.
 const ProjectMeta = ({ role, duration, className }) => {
@@ -36,19 +36,19 @@ const ProjectMeta = ({ role, duration, className }) => {
 
 /**
  * The screenshot, set on the page's light like a print on a light table, with a
- * clear glass "View" button over it — the glass bends the image and the colour.
+ * dark tinted glass "View" button over it, legible over any screenshot.
  * The image is a pointer convenience; the glass button is the control.
  */
-const Shot = ({ project, onOpen }) => {
+const Shot = ({ project, onOpen, eager }) => {
   const name = project?.name ?? 'Untitled';
   const screenshots = Array.isArray(project?.screenshots) ? project.screenshots : [];
   if (!screenshots.length) return null;
   return (
-    <div className="glow relative isolate h-full overflow-hidden rounded-[28px] p-6 pb-0 sm:p-10 sm:pb-0">
+    <div className="glow relative isolate h-full overflow-hidden rounded-3xl p-6 pb-0 sm:p-10 sm:pb-0">
       <img
         src={resolveAsset(screenshots[0])}
         alt=""
-        loading="lazy"
+        loading={eager ? 'eager' : 'lazy'}
         onClick={() => onOpen(project)}
         className={cn(
           'w-full cursor-pointer rounded-t-2xl object-cover object-top shadow-[0_24px_60px_-28px_rgb(12_12_16/0.75)] ring-1 ring-black/5 transition-transform duration-500 motion-safe:group-hover:-translate-y-1.5',
@@ -56,7 +56,7 @@ const Shot = ({ project, onOpen }) => {
         )}
       />
       {screenshots.length > 1 && (
-        <span className="absolute top-4 left-4 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
+        <span className="absolute top-4 left-4 rounded-full bg-black/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
           {screenshots.length} screenshots
         </span>
       )}
@@ -64,10 +64,11 @@ const Shot = ({ project, onOpen }) => {
         onClick={() => onOpen(project)}
         aria-haspopup="dialog"
         aria-label={`View screenshots of ${name}`}
-        tint={0.25}
+        material="tinted"
         icon={<AppIcon icon={Eye} />}
         iconPosition="start"
-        className="!absolute right-4 bottom-4"
+        // Dark tinted glass: the screenshot under it can be any colour.
+        className="!absolute right-4 bottom-4 bg-neutral-900 text-white"
       >
         View
       </GlassButton>
@@ -84,7 +85,7 @@ const ProjectBody = ({ project, featured }) => {
   const link = project?.link ?? '';
   const copy = link ? linkCopy(link, name) : null;
   return (
-    <div className="flex flex-1 flex-col p-3 sm:p-4 lg:py-8">
+    <div className="flex flex-col p-3 sm:p-4 lg:py-8">
       {featured && <Label as="span" className="mb-4">Featured</Label>}
       <h2 className="text-[2rem] leading-tight font-semibold tracking-tight sm:text-[2.5rem]">{name}</h2>
       <ProjectMeta role={project?.role} duration={project?.duration} className="mt-3" />
@@ -110,17 +111,18 @@ const ProjectBody = ({ project, featured }) => {
  * One project as a wide case-study card: screenshot and story side by side,
  * alternating sides down the page (stacked on small screens).
  */
-const ProjectCard = ({ project, onOpen, featured, flip }) => {
+const ProjectCard = ({ project, onOpen, featured, flip, eager }) => {
   const hasShot = Array.isArray(project?.screenshots) && project.screenshots.length > 0;
   return (
     <Panel
       as="article"
       className={cn(
-        'group grid gap-6 p-3 sm:p-4 lg:gap-10',
+        // Corners concentric with the screenshot tile inside (24px + the padding).
+        'group grid gap-6 rounded-[36px] p-3 sm:rounded-[40px] sm:p-4 lg:gap-10',
         hasShot && (flip ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]' : 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]'),
       )}
     >
-      <div className={cn(flip && 'lg:order-last')}><Shot project={project} onOpen={onOpen} /></div>
+      <div className={cn(flip && 'lg:order-last')}><Shot project={project} onOpen={onOpen} eager={eager} /></div>
       <ProjectBody project={project} featured={featured} />
     </Panel>
   );
@@ -244,7 +246,7 @@ const ProjectsPage = ({ data }) => {
         <div className="flex flex-col gap-6 lg:gap-8">
           {filtered.map((project, index) => (
             <div key={`${project?.name ?? 'project'}-${index}`} className="motion-safe:animate-enter" style={{ animationDelay: `${Math.min(index * 70, 350)}ms` }}>
-              <ProjectCard project={project} onOpen={setOpenProject} featured={index === 0 && filter === ALL} flip={index % 2 === 1} />
+              <ProjectCard project={project} onOpen={setOpenProject} featured={index === 0 && filter === ALL} flip={index % 2 === 1} eager={index === 0} />
             </div>
           ))}
         </div>

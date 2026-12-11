@@ -72,6 +72,20 @@
   }
 }
 
+/* One focus ring for the whole site, outside every layer so it beats the
+   glass controls' own `outline-none` utilities (their pale blue box-shadow
+   ring is switched off here, so a control never shows two rings). */
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  --tw-ring-color: transparent;
+  --tw-ring-offset-width: 0px;
+}
+/* Skip-link and in-page targets take focus only to move the reading point. */
+:is(main, h1, h2, h3, h4)[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 @layer base {
   html {
     overflow-y: scroll;
@@ -97,11 +111,17 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* One focus ring for the whole site. Components must not stack a second
-     box-shadow ring on top of it. */
-  :focus-visible {
-    outline: 2px solid var(--link);
-    outline-offset: 2px;
+  /* Headings never end on a lone word; paragraphs avoid a one-word last line. */
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p, li, dd {
+    text-wrap: pretty;
+  }
+
+  /* Taps act at once: no double-tap zoom wait on controls. */
+  a, button, input, select, textarea, label, summary, [role="button"], [role="tab"] {
+    touch-action: manipulation;
   }
 
   ::selection {
@@ -218,7 +238,7 @@
 @utility text-display {
   font-size: clamp(3rem, 1.5rem + 5.4vw, 6.25rem);
   line-height: 0.95;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.045em;
   font-weight: 600;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -233,4 +253,10 @@
   font-weight: 400;
   letter-spacing: -0.015em;
   padding-right: 0.06em;
+}
+
+/* Over a glow tile the accent word takes a share of the text colour, so it
+   stays above 3:1 (large text) wherever the light behind it is strongest. */
+.glow .serif-accent {
+  color: color-mix(in oklab, var(--link) 70%, var(--fg));
 }

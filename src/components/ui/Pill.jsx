@@ -10,11 +10,20 @@ const TONES = {
  * The one tag treatment: technologies, skills, topics, statuses.
  * A plain element on purpose — GlassBadge holds a single short word and its
  * text moves, so it is wrong for a cloud of tags that must be read.
+ * `size="lg"` for a few large tags (the Home skills belt). Pass tone and size
+ * as props: `cn` only joins classes, so a padding or text size in `className`
+ * would not reliably win over these.
  */
-const Pill = ({ tone = 'neutral', className, children, ...rest }) => (
+const SIZES = {
+  md: 'px-3 py-1 text-[13px]',
+  lg: 'px-4 py-1.5 text-sm',
+};
+
+const Pill = ({ tone = 'neutral', size = 'md', className, children, ...rest }) => (
   <span
     className={cn(
-      'inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] leading-5 font-medium',
+      'inline-flex max-w-full items-center gap-1.5 rounded-full border leading-5 font-medium',
+      SIZES[size],
       TONES[tone],
       className,
     )}

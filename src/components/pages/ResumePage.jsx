@@ -138,9 +138,11 @@ const SkillCloud = ({ skills, categories }) => {
           <div className="max-w-full overflow-x-auto py-1">
             <GlassTabs
               aria-label="Skill category"
+              name="skill-category"
               size="lg"
-              // A frosted track: the labels read on it, whatever colour is behind.
-              className="!bg-white/70 dark:!bg-neutral-950/55"
+              // A frosted track, with the unselected labels a step darker than the
+              // library's grey: they stay above 4.5:1 whatever colour is behind.
+              className="!bg-white/80 dark:!bg-neutral-950/60 [&_[data-unchecked]]:text-neutral-700 dark:[&_[data-unchecked]]:text-neutral-300"
               value={view}
               onValueChange={(next) => next && setView(next)}
               options={[{ value: 'all', label: 'All' }, ...usable.map((c) => ({ value: c.category, label: c.category }))]}

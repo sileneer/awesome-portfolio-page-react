@@ -176,6 +176,20 @@ step — edit here and every agent picks it up.
   `[data-glass-ready]` counts the glass elements that drew. "GPU stall due to
   ReadPixels" console warnings are SwiftShader noise. Fixed elements (header,
   dock, wallpaper) appear at viewport positions in full-page screenshots.
+- **Design audits** use Pixelwise (`npx pixelwise scan <url> --format json
+  --no-telemetry --no-ai`, Node 22+; `npx pixelwise findings <scan.json>`
+  reads it compactly) against `vite preview` of a build with the research
+  fixture loaded, every route, `--color-scheme light|dark`, `--viewport
+  1280x800` and `390x844`, and `--pixel ablation` to settle contrast the DOM
+  cannot. Known findings that are deliberate or false positives: text under
+  glass ("painted elements overlap", the engine redraws it), a skills-belt
+  pill under the belt's edge fade (pausing shows the full list),
+  `scheme-flip-regression` (it reads before React re-renders; the site
+  follows the OS live), the soft-404 note (GitHub Pages answers 404 through
+  `404.html`; only the local preview answers 200), the alternating project
+  cards' tab order, the Research aside moving last on phones, the
+  undersized-image note for user screenshots, icons at 14–20 px, and CSS hints
+  inside the vendored glass.
 
 ## 4. Reuse before writing
 
@@ -191,8 +205,9 @@ hand-rolling:
 - `Container` (page width and gutters), `FrameRule` (a hairline across the
   page frame, with ring markers at the frame lines; the footer uses it),
   `Panel` (the one plain surface for long content: a hairline border and a
-  1 px shadow, never a large drop shadow), `Pill` / `PillList` (the one tag treatment), `Label` (the one
-  mono overline), `EmptyState`, `AvailabilityDot`, `FilterSelect` (native
+  1 px shadow, never a large drop shadow), `Pill` / `PillList` (the one tag
+  treatment; `size="lg"` for the Home belt), `Label` (the one mono overline;
+  `onGlow` for the full text colour on a glow tile), `EmptyState`, `AvailabilityDot`, `FilterSelect` (native
   select), `GlassStats` (stat cards: `GlassCard`s over a colour ribbon),
   `InPageNav` (scrollspy nav as a vertical `GlassButtonGroup` of links), and
   `Ledger` (`Ledger`, `LedgerRow`, `LedgerDates`, `LedgerTitle`: the one
@@ -245,7 +260,17 @@ per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
   disappears on a white panel). Over a `.glow` tile, tinted
   `bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white` reads more
   cleanly than clear glass. `GlassTabs` over a glow get a frosted track
-  (`!bg-white/70 dark:!bg-neutral-950/55`) so inactive labels stay legible.
+  (`!bg-white/80 dark:!bg-neutral-950/60`) and darker unselected labels
+  (`[&_[data-unchecked]]:text-neutral-700 dark:[&_[data-unchecked]]:text-neutral-300`;
+  the library's grey falls under 4.5:1 there). Glass over a screenshot is
+  dark tinted (`bg-neutral-900 text-white`): clear glass takes the
+  screenshot's lightness and its white label fails contrast.
+- **`cn` only joins class names** — it does not resolve Tailwind conflicts, so
+  a colour, size or padding in `className` can lose to a primitive's own
+  class depending on stylesheet order. Give primitives a prop for the
+  variant instead (`Label onGlow`, `Pill size/tone`) and check the computed
+  style when overriding. Text on a glow uses `text-fg` (not `/70`): the
+  glows are bright enough to pull faded text under 4.5:1.
 - **Glass layout rules** (from the library docs): rows are 40 px (`md`) or
   48 px (`lg`) high; keep separate glass buttons ≥ 8 px apart (under 6 px they
   melt together); the engine paints gradients, images, text and SVG, but not
@@ -293,7 +318,9 @@ per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
   `aria-selected` and `aria-current="page"` (the user chose the lens over
   plain links). Don't remove `data-glass-highlight` or the
   `[[data-glass-moving]_&]` / `[[data-glass-traveling]_&]` classes: the lens
-  needs them. Not `GlassTabs` itself: its options are radios, not links. `<main>`
+  needs them. Not `GlassTabs` itself: its options are radios, not links. As
+  tabs, the row is one Tab stop (roving `tabIndex`: the current page is 0,
+  the rest -1) and ArrowLeft/Right, Home and End move focus. `<main>`
   clears the header with `pt-28 sm:pt-36` and `html` has `scroll-padding-top`,
   so pages add no top padding of their own (`<Container>` bare).
 - **Bottom safe area** is defined once, by the footer's bottom margin
@@ -319,9 +346,16 @@ per route (`light-home`, `-resume`, `-projects`, `-research`, `-contact`,
 - **No placeholders**: never ship lorem ipsum or mock images into the template.
 - **Accessibility and SEO are first-class**: semantic HTML, correct heading
   hierarchy, labelled interactive elements (icon-only glass buttons need an
-  `aria-label`), and metadata. Do not regress these for visual effect. The
-  focus ring is owned by the global stylesheet (`outline: 2px solid` in the
-  link colour).
+  `aria-label` and a `title` tooltip), and metadata. Do not regress these
+  for visual effect. The focus ring is owned by the global stylesheet
+  (`outline: 2px solid` in the link colour). It sits **outside** `@layer`
+  so it beats the glass controls' `outline-none`, and it zeroes their
+  `--tw-ring-*` so no control shows two rings; `main` and headings with
+  `tabIndex={-1}` (skip and in-page targets) show none. Accessible names of
+  links start with their visible text (WCAG 2.5.3), e.g. "View code of X
+  (opens in a new tab)". Motion that runs longer than 5 s needs a pause
+  control (the Home skills belt has one) and stops off screen. Inner page
+  titles carry a short subtitle (`src/utils/pageTitle.js`).
 - **Deliberate differences — do not "unify" these:**
   - Two filter controls: Projects uses a `GlassSelect` (one filter), Research
     uses native `<select>`s via `FilterSelect` (several filters, and the
