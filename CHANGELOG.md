@@ -7,10 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-15
+
 ### Changed
 - **The whole UI is rebuilt on [Liquid Glass UI](https://liquidglass.onemorethink.dev/docs)**
   (WebGL glass components, vendored verbatim into `src/components/liquid-glass/`)
-  on **Tailwind CSS v4**. Material-UI, Emotion and Framer Motion are removed.
+  on **Tailwind CSS v4**. Material-UI, Emotion and Framer Motion are removed. (#95)
 - Every page is redesigned. Each page has its own light: a palette that tints
   the wallpaper, ribbons and glow tiles (`light-*` classes on `<html>`). Home is a
   bento grid (current role, featured project, a skills marquee, a contact tile);
