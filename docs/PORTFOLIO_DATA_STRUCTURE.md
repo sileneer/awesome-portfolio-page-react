@@ -29,7 +29,7 @@ Contains your personal information displayed on the home page.
 - `location` (string): City, State/Country (e.g., "San Francisco, CA, USA")
 - `linkedin` (string): LinkedIn profile URL
 - `github` (string): GitHub profile URL
-- `photo` (string): Path to profile photo (e.g., "/profile_photo.jpg" in public folder)
+- `photo` (string): Path to profile photo (e.g., "/profile_photo.jpg" in public folder). Also used as the header mark; without it the header shows your initials
 - `website` (string): Personal website or portfolio URL
 - `bio` (string): Short professional bio or tagline
 - `languages` (array of strings): Spoken/written languages (e.g., ["English", "Spanish"])
@@ -65,7 +65,7 @@ Contains your personal information displayed on the home page.
 Configures the navigation menu at the top of your portfolio.
 
 ### Allowed Fields:
-- `brand` (string): Brand name or logo text displayed in navigation bar
+- `brand` (string): Brand name displayed in the navigation bar (its initials are the header mark when `personalInfo.photo` is unset)
 - `menuItems` (array of objects): Navigation menu items
   - `name` (string): Display name of menu item
   - `path` (string): Route path (e.g., "/", "/resume", "/projects", "/contact")

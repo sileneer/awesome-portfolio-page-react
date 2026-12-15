@@ -1,33 +1,287 @@
-/* Fonts are linked from index.html, not @import-ed here — an @import inside the
+/* The one stylesheet. Everything else is Tailwind classes in components.
+
+   Fonts are linked from index.html, not @import-ed here — an @import inside the
    bundled CSS is invisible to the preload scanner and serialises the request
-   chain behind the JS bundle.
+   chain behind the JS bundle. */
 
-   The font stack itself lives in the MUI theme (src/theme/index.js). Keeping
-   a second copy here meant the two fallbacks could drift apart, so the body
-   rule only handles the margins and font smoothing. */
+@import 'tailwindcss';
 
-html {
-  overflow-y: scroll;
-  scroll-behavior: smooth;
-}
+/* Dark mode is a class on <html>, set by ThemeContext (and by the pre-paint
+   script in index.html). Liquid Glass reads the same class. */
+@custom-variant dark (&:where(.dark, .dark *));
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* ---------------------------------------------------------------------------
+   Design tokens. Semantic colours switch with the theme, so components write
+   `text-muted` once instead of a light/dark pair. Change the look here.
+   --------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --bg: #f5f4f1;
+  --fg: #0c0c10;
+  --muted: #4d4f5c;
+  --line: rgb(12 12 16 / 0.09);
+  --surface: rgb(255 255 255 / 0.66);
+  --surface-strong: rgb(255 255 255 / 0.9);
+  --link: #4338ca;
+
+  @variant dark {
+    color-scheme: dark;
+    --bg: #06070b;
+    --fg: #f3f3f6;
+    --muted: #a3a6b4;
+    --line: rgb(255 255 255 / 0.09);
+    --surface: rgb(20 21 29 / 0.6);
+    --surface-strong: rgb(20 21 29 / 0.9);
+    --link: #a5b4fc;
   }
 }
 
-::-webkit-scrollbar {
-  width: 8px;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-link: var(--link);
 }
 
-body {
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@theme {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The accent face: one italic word in a title, never body text. */
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
+
+  /* The page's one tinted main action. White text on it is above 6:1. */
+  --color-accent: #4f46e5;
+
+  /* The shadow scale: shadow-xs for flat surfaces (panels, pills), and the
+     glass card's two soft layers (Liquid Glass's own) for anything that floats:
+     glass cards, screenshots, the portrait. A dark page gets a deeper pair, as
+     a faint shadow cannot show on near-black. */
+  --shadow-glass: 0 16.5px 36px rgb(0 0 0 / 0.08), 0 26.4px 55.9px rgb(0 0 0 / 0.08);
+  --shadow-glass-dark: 0 16.5px 36px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.35);
+
+  --animate-enter: enter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-marquee: marquee 48s linear infinite;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* One focus ring for the whole site, outside every layer so it beats the
+   glass controls' own `outline-none` utilities (their pale blue box-shadow
+   ring is switched off here, so a control never shows two rings). */
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  --tw-ring-color: transparent;
+  --tw-ring-offset-width: 0px;
+}
+/* Skip-link and in-page targets take focus only to move the reading point. */
+:is(main, h1, h2, h3, h4)[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+@layer base {
+  html {
+    overflow-y: scroll;
+    scroll-behavior: smooth;
+    /* Anchored sections clear the fixed top bar. */
+    scroll-padding-top: 6.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Preflight makes media display:block and also sets vertical-align: middle,
+     which does nothing on a block box. Reset it; media shown inline set their
+     own alignment (the footer heart uses align-[-2px]). */
+  img, svg, video, canvas, audio, iframe, embed, object {
+    vertical-align: baseline;
+  }
+
+  /* Icons draw a constant stroke width in screen pixels at any size. */
+  .app-icon :is(path, circle, rect, line, polyline, polygon, ellipse) {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Headings never end on a lone word; paragraphs avoid a one-word last line. */
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p, li, dd {
+    text-wrap: pretty;
+  }
+
+  /* Taps act at once: no double-tap zoom wait on controls. */
+  a, button, input, select, textarea, label, summary, [role="button"], [role="tab"] {
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    background: rgb(var(--light-1) / 0.3);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Page lights. Every page has its own four colours (RGB triplets); the
+   wallpaper, ribbons and glows are painted from them. `PageLight` (App.jsx)
+   puts one `light-*` class on <html> — a class change on <html> is what makes
+   the glass re-read the colours behind it, so the swap is instant, not a fade.
+   To re-brand a page, change its four numbers.
+   --------------------------------------------------------------------------- */
+:root,
+.light-home {
+  --light-1: 99 102 241;   /* indigo */
+  --light-2: 34 211 238;   /* cyan */
+  --light-3: 244 114 182;  /* pink */
+  --light-4: 251 191 36;   /* amber */
+}
+.light-resume {
+  --light-1: 245 158 11;   /* amber */
+  --light-2: 251 113 133;  /* rose */
+  --light-3: 167 139 250;  /* violet */
+  --light-4: 45 212 191;   /* teal */
+}
+.light-projects {
+  --light-1: 59 130 246;   /* blue */
+  --light-2: 139 92 246;   /* violet */
+  --light-3: 6 182 212;    /* cyan */
+  --light-4: 236 72 153;   /* pink */
+}
+.light-research {
+  --light-1: 16 185 129;   /* emerald */
+  --light-2: 34 211 238;   /* cyan */
+  --light-3: 99 102 241;   /* indigo */
+  --light-4: 163 230 53;   /* lime */
+}
+.light-contact {
+  --light-1: 236 72 153;   /* pink */
+  --light-2: 251 146 60;   /* orange */
+  --light-3: 168 85 247;   /* purple */
+  --light-4: 250 204 21;   /* yellow */
+}
+.light-lost {
+  --light-1: 139 92 246;   /* violet */
+  --light-2: 96 165 250;   /* blue */
+  --light-3: 244 114 182;  /* pink */
+  --light-4: 45 212 191;   /* teal */
+}
+
+/* The wallpaper: the colour every clear glass control bends. Radial gradients
+   only — the glass paints those, but not conic gradients, filters, masks or
+   pseudo-elements. A faint dot field gives the glass a texture to visibly
+   bend. Fixed, so a control always has colour behind it. */
+.wallpaper {
+  background:
+    radial-gradient(circle at center, rgb(12 12 16 / 0.08) 1px, transparent 1.6px) 0 0 / 22px 22px,
+    radial-gradient(48rem 38rem at 2% 4%, rgb(var(--light-2) / 0.38), transparent 70%),
+    radial-gradient(54rem 40rem at 98% 0%, rgb(var(--light-1) / 0.38), transparent 70%),
+    radial-gradient(46rem 44rem at 88% 94%, rgb(var(--light-3) / 0.32), transparent 70%),
+    radial-gradient(42rem 34rem at 8% 98%, rgb(var(--light-4) / 0.26), transparent 70%),
+    var(--bg);
+
+  @variant dark {
+    background:
+      radial-gradient(circle at center, rgb(255 255 255 / 0.065) 1px, transparent 1.6px) 0 0 / 22px 22px,
+      radial-gradient(48rem 38rem at 2% 4%, rgb(var(--light-2) / 0.28), transparent 70%),
+      radial-gradient(54rem 40rem at 98% 0%, rgb(var(--light-1) / 0.36), transparent 70%),
+      radial-gradient(46rem 44rem at 88% 94%, rgb(var(--light-3) / 0.28), transparent 70%),
+      radial-gradient(42rem 34rem at 8% 98%, rgb(var(--light-4) / 0.16), transparent 70%),
+      var(--bg);
+  }
+}
+
+/* A band of the page's light behind a row of glass widgets (stats, status), so
+   their frost has something to bend even where the wallpaper is pale. Blurred
+   into a soft glow, so the band has no visible edge. */
+.ribbon {
+  filter: blur(36px);
+  background:
+    radial-gradient(60% 140% at 0% 50%, rgb(var(--light-2) / 0.75), transparent 70%),
+    radial-gradient(50% 140% at 50% 50%, rgb(var(--light-1) / 0.7), transparent 72%),
+    radial-gradient(60% 140% at 100% 50%, rgb(var(--light-3) / 0.7), transparent 70%);
+
+  @variant dark {
+    background:
+      radial-gradient(60% 140% at 0% 50%, rgb(var(--light-2) / 0.5), transparent 70%),
+      radial-gradient(50% 140% at 50% 50%, rgb(var(--light-1) / 0.6), transparent 72%),
+      radial-gradient(60% 140% at 100% 50%, rgb(var(--light-3) / 0.45), transparent 70%);
+  }
+}
+
+/* A whole tile of the page's light: behind a featured image, a call to action
+   or the 404 numerals. */
+.glow {
+  background:
+    radial-gradient(80% 90% at 0% 0%, rgb(var(--light-2) / 0.85), transparent 70%),
+    radial-gradient(80% 90% at 100% 15%, rgb(var(--light-1) / 0.85), transparent 70%),
+    radial-gradient(90% 80% at 60% 100%, rgb(var(--light-3) / 0.8), transparent 70%),
+    rgb(var(--light-1) / 0.3);
+
+  @variant dark {
+    background:
+      radial-gradient(80% 90% at 0% 0%, rgb(var(--light-2) / 0.5), transparent 70%),
+      radial-gradient(80% 90% at 100% 15%, rgb(var(--light-1) / 0.6), transparent 70%),
+      radial-gradient(90% 80% at 60% 100%, rgb(var(--light-3) / 0.45), transparent 70%),
+      rgb(var(--light-1) / 0.16);
+  }
+}
+
+/* The page title scale, shared by the Home hero and every interior h1. */
+@utility text-display {
+  font-size: clamp(3rem, 1.5rem + 5.4vw, 6.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* A large heading that opens with a stem letter, pulled back onto the body
+   text's ink edge (see src/utils/opticalEdge.js). */
+@utility optical-edge {
+  margin-inline-start: -0.07em;
+}
+
+/* The serif italic accent word inside a title, in the link colour (contrast
+   above 7:1 in both themes). */
+@utility serif-accent {
+  color: var(--link);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  padding-right: 0.06em;
+}
+
+/* Over a glow tile the accent word takes a share of the text colour, so it
+   stays above 3:1 (large text) wherever the light behind it is strongest. */
+.glow .serif-accent {
+  color: color-mix(in oklab, var(--link) 70%, var(--fg));
 }

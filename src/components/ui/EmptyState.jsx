@@ -1,27 +1,10 @@
-import React from 'react';
-import { Box, Typography } from '@mui/material';
-import { radius } from '../../theme/tokens';
+import { cn } from '../../utils/cn';
 
-/**
- * The one empty-state treatment.
- *
- * The Projects page rendered a bare line of text while the Research page
- * used a dashed panel; both now use this box.
- */
-const EmptyState = ({ children, sx }) => (
-  <Box
-    sx={{
-      p: { xs: 3, md: 4 },
-      border: '1px dashed',
-      borderColor: 'divider',
-      borderRadius: radius.lg,
-      ...sx,
-    }}
-  >
-    <Typography sx={{ color: 'text.secondary', lineHeight: 1.8 }}>
-      {children}
-    </Typography>
-  </Box>
+// Honest empty state: a dashed outline and one sentence — never fake content.
+const EmptyState = ({ className, children }) => (
+  <p className={cn('rounded-3xl border border-dashed border-line bg-surface/50 px-6 py-10 text-center text-muted', className)}>
+    {children}
+  </p>
 );
 
 export default EmptyState;

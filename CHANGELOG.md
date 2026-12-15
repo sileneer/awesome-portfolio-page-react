@@ -7,6 +7,119 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **The whole UI is rebuilt on [Liquid Glass UI](https://liquidglass.onemorethink.dev/docs)**
+  (WebGL glass components, vendored verbatim into `src/components/liquid-glass/`)
+  on **Tailwind CSS v4**. Material-UI, Emotion and Framer Motion are removed.
+- Every page is redesigned. Each page has its own light: a palette that tints
+  the wallpaper, ribbons and glow tiles (`light-*` classes on `<html>`). Home is a
+  bento grid (current role, featured project, a skills marquee, a contact tile);
+  Projects are wide case-study cards; the Résumé is a dated timeline with a
+  skills cloud; Research has a featured-work spotlight; Contact sets your email
+  large with a one-press glass copy action; the 404 page offers the real pages.
+- Glass throughout: a header with page links (a bottom dock on phones) and
+  in-page navigators (`GlassButtonGroup`), `GlassCard` stat cards, `GlassTabs`
+  skill categories, a `GlassSelect` project filter, a `GlassDialog` project
+  gallery, and toast confirmations for copied details.
+- Switching between light and dark mode now turns the page behind a wave of
+  colour (`sweepPage`); the theme is applied as a `.dark` class before first paint.
+- Page titles pair Geist with an Instrument Serif italic accent word; body text
+  is Geist and Geist Mono. A back-to-top button is added.
+- One visual system across pages: a hairline page frame, section headings
+  under a hairline rule, quiet hairline panels, neutral tag pills, stat cards
+  with icons (two-up on phones), and glow tiles with their content set
+  directly on the colour. Certifications and awards are compact lists.
+- The header's page links work like Liquid Glass tabs: the current page is a
+  white pill, and moving to another page slides it there as a glass lens
+  that bends the labels it passes.
+- The header mark shows your profile photo (`personalInfo.photo`), falling back
+  to your initials. The colour band behind stat cards and the frame of light
+  around the Home portrait are blurred into soft glows, and Home's project and
+  technology counts no longer carry a "+".
+- The Résumé is redesigned: experience and education read as one ledger
+  (dates in a margin column, the current role marked, highlights in two
+  columns), languages and interests move into the sticky aside beside the
+  section nav, the skills tile gains a headline count, and certifications and
+  awards share one "Recognition" panel.
+- The Research page is redesigned to match the Résumé: stats under the
+  intro, the section nav first in the sticky aside, and publications (by
+  year) and research projects in the same ledger as experience and
+  education, each title set over its venue or group in serif italic. The
+  ledger is a shared primitive, `src/components/ui/Ledger.jsx`.
+- The theme button is now a light ↔ dark switch, so every press changes the
+  page and plays the wave of colour, going light as well as going dark. The
+  site still follows your system theme until you press it.
+- The design-system layer moved from `src/theme/` (MUI theme, tokens, `sx`
+  variants) to colour tokens in `src/index.css` plus Tailwind primitives in
+  `src/components/ui/` (`Container`, `Panel`, `Pill`, `Label`, `GlassStats`,
+  `InPageNav`, `FilterSelect`, `EmptyState`, `AvailabilityDot`). `StatItem`,
+  `IconTile`, `StatBand` and `FilterBar` are gone.
+- Adds the `@/` import alias (Vite + `jsconfig.json`), UI SDK
+  (`@ui-sdk/core`, `@ui-sdk/react`, pinned) and jsdom stubs for UI SDK, canvas
+  and the Web Animations API in `src/setupTests.js`.
+- A design and accessibility audit pass across every page, light and dark,
+  desktop and phone:
+  - Every control shows the site's one focus ring, glass buttons, the theme
+    switch and the header mark included (they showed none before).
+  - Text on glow tiles reaches 4.5:1: overlines, secondary lines and the
+    Résumé's unselected skill tabs are darker, and the italic accent word takes
+    a share of the text colour over a glow. The projects' "View" button is
+    dark tinted glass, legible over any screenshot.
+  - The header's page tabs are one stop in the Tab order; the arrow keys,
+    Home and End move between pages.
+  - Home's skills belt has a pause button; paused, it becomes a still list
+    with every skill readable. It also stops while off screen.
+  - Inner page titles say what the page holds (for example
+    "Projects: selected work and case studies | Name").
+  - The message field and the subject field have edges of at least 3:1; copy
+    buttons have tooltips; link names start with their visible text; form
+    controls have names; headings balance their lines and paragraphs avoid
+    one-word last lines; taps on controls no longer wait for a double-tap zoom.
+  - Smaller fixes: the portrait loads first, the first project screenshot is
+    not lazy, nested corners are concentric, and the decorative 404 numerals
+    no longer sit behind the title on phones.
+  - `Label` takes `onGlow` and `Pill` takes `size`: `cn` only joins class
+    names, so a colour or size passed in `className` did not reliably win.
+- A second design audit pass ([Pixelwise](https://pixelwise.z.tools/)):
+  - **Pages are prerendered at build time.** `npm run build` now writes
+    `index.html`, `resume.html`, `projects.html`, `research.html`,
+    `contact.html` and `404.html` with the page's content, title and
+    canonical URL already in the HTML (`scripts/prerender.mjs`,
+    `src/entry-server.jsx`), and the browser hydrates them. Crawlers and
+    link previews see each page, and the largest image starts loading
+    before any script runs. GitHub Pages serves `404.html` for unknown
+    addresses with a real 404 status; the old redirect page and its
+    decoding script in `index.html` are gone.
+  - `vite` and `vite preview` answer 404 for addresses that are not pages,
+    as GitHub Pages does, instead of a soft 404.
+  - Photos and screenshots under `src/assets/` are served in several widths
+    (`srcset`, through `vite-imagetools`), so phones download smaller files.
+  - Fewer type sizes and one shadow scale: overlines and tag pills are 12 px,
+    the header links 15 px; surfaces take a hairline shadow and floating
+    glass the library's own `shadow-glass` (stronger in dark mode, where a
+    pale shadow vanished).
+  - Icons keep a 1.5 px stroke at every size; titles that start with a
+    straight stem sit on the text edge optically.
+  - On phones the Résumé and Research facts (languages, interests, research
+    areas, profile links) follow the main column in reading order as well as
+    on screen; stat cards lead with their label.
+  - The Contact page's copy button is a plain tinted glass button that
+    confirms with a toast; both form fields have edges of at least 3:1.
+  - The current year (footer, years of experience) is the build year while
+    the page hydrates, then the real year.
+
+### Removed
+- **Breaking:** portfolios with code changes need to move them across.
+  Material-UI, Emotion and Framer Motion are gone, `src/theme/` and the
+  `StatItem`, `IconTile`, `StatBand` and `FilterBar` components are removed,
+  and pages are built from Tailwind CSS v4 utilities, the tokens in
+  `src/index.css` and the primitives in `src/components/ui/`. Portfolio JSON
+  files need no changes.
+- **Breaking:** the redirect page `public/404.html` is removed. `npm run build`
+  now prerenders one HTML file per page plus `404.html`, so a host other than
+  GitHub Pages must serve `<page>.html` for `/<page>` and `404.html` for
+  unknown paths.
+
 ## [2.4.0] - 2026-12-10
 
 ### Added

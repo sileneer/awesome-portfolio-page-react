@@ -1,39 +1,41 @@
-import React from 'react';
-import { Box, Stack, Typography, useTheme } from '@mui/material';
-import { motion } from 'framer-motion';
 import AppIcon from './AppIcon';
-import Label from './ui/Label';
-import { iconSize } from '../theme/tokens';
+import { cn } from '../utils/cn';
+import { opticalEdge } from '../utils/opticalEdge';
 
-// Page eyebrows are descriptive text, not extra headings in the document outline.
-export const PageEyebrow = ({ icon, children }) => (
-  <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5, color: 'primary.main', mb: 2 }}>
-    <AppIcon icon={icon} size={iconSize.heading} />
-    <Label component="p" color="primary.main">{children}</Label>
-  </Stack>
+/**
+ * The eyebrow above every page title: a small plain pill with the page's icon.
+ * Descriptive text, not an extra heading in the document outline.
+ */
+export const PageEyebrow = ({ icon, children, className }) => (
+  <p className={cn('inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-3.5 pl-1.5 text-sm font-medium backdrop-blur-md', className)}>
+    <span aria-hidden="true" className="grid size-6 place-items-center rounded-full bg-[rgb(var(--light-1)/0.16)] text-link">
+      <AppIcon icon={icon} size={14} />
+    </span>
+    {children}
+  </p>
 );
 
-const PageIntro = ({ icon, eyebrow, title, description, action, children }) => {
-  const theme = useTheme();
-  return (
-    <Box component={motion.header} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }} sx={{ pb: { xs: 4, md: 6 }, mb: { xs: 5, md: 7 }, borderBottom: 1, borderColor: 'divider' }}>
-      <PageEyebrow icon={icon}>{eyebrow}</PageEyebrow>
-      <Box sx={{ display: 'flex', alignItems: { sm: 'center' }, justifyContent: 'space-between', flexDirection: { xs: 'column', sm: 'row' }, gap: 3, mb: description ? 2 : 0 }}>
-        {/* The page title uses the theme's fluid h1 — the same scale as the
-            Home hero — so the two never drift apart. */}
-        <Typography variant="h1" sx={{
-          fontWeight: 800, lineHeight: 1.15,
-          letterSpacing: '-0.025em', overflowWrap: 'anywhere', minWidth: 0,
-          background: `linear-gradient(135deg, ${theme.palette.text.primary} 0%, ${theme.palette.primary.main} 100%)`,
-          WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-        }}>{title}</Typography>
-        {action}
-      </Box>
-      {description && <Typography variant="h6" component="p" sx={{ color: 'text.secondary', fontWeight: 400, lineHeight: 1.8, maxWidth: '68ch' }}>{description}</Typography>}
-      {children}
-    </Box>
-  );
-};
+/**
+ * The one interior page header: eyebrow, h1 on the shared `text-display`
+ * scale with an optional serif italic `accent` word, then the description with
+ * the page's main action on its trailing edge, then extra content (usually a
+ * GlassStats band).
+ */
+const PageIntro = ({ icon, eyebrow, title, accent, description, action, children, className }) => (
+  <header className={cn('pb-16 motion-safe:animate-enter sm:pb-24', className)}>
+    <PageEyebrow icon={icon}>{eyebrow}</PageEyebrow>
+    <h1 className={cn('mt-7 max-w-[14ch] text-display', opticalEdge(title))}>
+      {title}
+      {accent && <>{' '}<span className="serif-accent">{accent}</span></>}
+    </h1>
+    {(description || action) && (
+      <div className="mt-8 flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
+        {description && <p className="max-w-[58ch] text-lg leading-relaxed text-muted sm:text-xl sm:leading-relaxed">{description}</p>}
+        {action && <div className="flex shrink-0">{action}</div>}
+      </div>
+    )}
+    {children}
+  </header>
+);
 
 export default PageIntro;

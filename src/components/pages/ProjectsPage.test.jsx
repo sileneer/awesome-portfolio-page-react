@@ -61,7 +61,7 @@ describe('ProjectsPage', () => {
       within(dialog).getByText('A platform for developers to collaborate and network in real time.'),
     ).toBeInTheDocument();
     expect(within(dialog).getByText('Lead Developer')).toBeInTheDocument();
-    const link = within(dialog).getByRole('link', { name: /view source code of ProjectConnect/i });
+    const link = within(dialog).getByRole('link', { name: /view code of ProjectConnect/i });
     expect(link).toHaveAttribute('href', 'https://github.com/example/connect');
   });
 });
