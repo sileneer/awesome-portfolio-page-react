@@ -108,6 +108,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The current year (footer, years of experience) is the build year while
     the page hydrates, then the real year.
 
+### Removed
+- **Breaking:** portfolios with code changes need to move them across.
+  Material-UI, Emotion and Framer Motion are gone, `src/theme/` and the
+  `StatItem`, `IconTile`, `StatBand` and `FilterBar` components are removed,
+  and pages are built from Tailwind CSS v4 utilities, the tokens in
+  `src/index.css` and the primitives in `src/components/ui/`. Portfolio JSON
+  files need no changes.
+- **Breaking:** the redirect page `public/404.html` is removed. `npm run build`
+  now prerenders one HTML file per page plus `404.html`, so a host other than
+  GitHub Pages must serve `<page>.html` for `/<page>` and `404.html` for
+  unknown paths.
+
 ## [2.4.0] - 2026-12-10
 
 ### Added
